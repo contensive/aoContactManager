@@ -71,7 +71,7 @@ switch ($DeployType) {
     }
     default {
         # Pause only in an interactive console, so 'build.cmd /nopause' (Claude, CI) runs unattended
-        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+        if ($env:nopause -ne '1' -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
             Write-Host "Press any key to continue or Ctrl+C to cancel..."
             $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
             Write-Host ""
