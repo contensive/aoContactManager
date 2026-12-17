@@ -624,6 +624,13 @@ namespace Contensive.Addons.ContactManager.Views {
                         if (!string.IsNullOrEmpty(CriteriaValues[CriteriaPointer])) {
                             hint += ",130";
                             FieldParms = CriteriaValues[CriteriaPointer].Split('\t');
+                            //
+                            // -- a malformed saved criterion fails closed (no rows), never silently widens the search
+                            if (FieldParms.Length - 1 < 3) {
+                                return_Criteria += "AND(1=0)";
+                                return_Warning = "The saved search includes an unreadable criterion, so it matches no one. Click New Search to create a new search.";
+                                continue;
+                            }
                             if (FieldParms.Length - 1 >= 3) {
                                 // 
                                 // Look up caption

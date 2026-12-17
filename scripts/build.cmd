@@ -4,8 +4,6 @@ setlocal
 set nopause=0
 if /i "%~1"=="/nopause" set nopause=1
 
-@echo Build aoContactManager
-
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1"
 set exitcode=%errorlevel%
 
