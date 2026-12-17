@@ -1,8 +1,10 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string]   $LocalDeployTarget  = '',
-    [hashtable]$RemoteDeployTarget = $null
+    [ValidateSet('Debug','Release')]
+    [string]   $Configuration = 'Release',
+    [ValidateSet('','local','remote')]
+    [string]   $DeployType    = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,15 +13,83 @@ Import-Module (Join-Path $PSScriptRoot '..\..\Contensive5\scripts\build-addon-co
 
 $projectRoot = (Resolve-Path "$PSScriptRoot\..").Path
 
+# Display build info
+$version = Get-ContensiveVersion -DeploymentRoot 'C:\Deployments\aoContactManager' -RepoPath $projectRoot
+Write-Host ""
+Write-Host "========================================"
+Write-Host "  aoContactManager Build"
+Write-Host "  Version:       $version"
+Write-Host "  Configuration: $Configuration"
+Write-Host "========================================"
+Write-Host ""
+
+# After displaying info, either prompt for deploy target or pause
+$LocalDeployTarget  = ''
+$RemoteDeployTarget = $null
+
+switch ($DeployType) {
+    'local' {
+        $defaultsFile = Join-Path $env:LOCALAPPDATA 'contensive\local-deploy-appname.txt'
+        $savedApp = ''
+        if (Test-Path $defaultsFile) {
+            $savedApp = (Get-Content $defaultsFile -First 1).Trim()
+        }
+        $prompt = if ($savedApp) { "Enter local site name [$savedApp]: " } else { "Enter local site name: " }
+        $appName = Read-Host $prompt
+        if (-not $appName) { $appName = $savedApp }
+        if (-not $appName) {
+            Write-Host "No site name entered."
+            exit 1
+        }
+        $defaultsDir = Join-Path $env:LOCALAPPDATA 'contensive'
+        if (-not (Test-Path $defaultsDir)) { New-Item -ItemType Directory -Path $defaultsDir | Out-Null }
+        $appName | Set-Content $defaultsFile
+        $LocalDeployTarget = $appName
+        Write-Host "Deploy to: $appName (local)"
+        Write-Host ""
+    }
+    'remote' {
+        $defaultsFile = Join-Path $env:LOCALAPPDATA 'contensive\remote-deploy-domain.txt'
+        $savedDomain = ''
+        if (Test-Path $defaultsFile) {
+            $savedDomain = (Get-Content $defaultsFile -First 1).Trim()
+        }
+        $prompt = if ($savedDomain) { "Enter remote domain [$savedDomain]: " } else { "Enter remote domain: " }
+        $domain = Read-Host $prompt
+        if (-not $domain) { $domain = $savedDomain }
+        if (-not $domain) {
+            Write-Host "No domain entered."
+            exit 1
+        }
+        $defaultsDir = Join-Path $env:LOCALAPPDATA 'contensive'
+        if (-not (Test-Path $defaultsDir)) { New-Item -ItemType Directory -Path $defaultsDir | Out-Null }
+        $domain | Set-Content $defaultsFile
+        $siteName = ($domain -split '\.')[0]
+        $RemoteDeployTarget = @{ Url = "https://$domain/installCollection"; SiteName = $siteName }
+        Write-Host "Deploy to: $domain (remote)"
+        Write-Host ""
+    }
+    default {
+        # Pause only in an interactive console, so 'build.cmd /nopause' (Claude, CI) runs unattended
+        if ($env:nopause -ne '1' -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+            Write-Host "Press any key to continue or Ctrl+C to cancel..."
+            $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
+            Write-Host ""
+        }
+    }
+}
+
 Invoke-ContensiveBuild `
     -CollectionName    'aoContactManager' `
-    -CollectionPath    "$projectRoot\collections\aoContactManager" `
-    -SolutionPath      "$projectRoot\source\ContactManager.sln" `
-    -BinPath           "$projectRoot\source\ContactManager\bin\Release\netstandard2.0" `
+    -CollectionPath    "$projectRoot\Collections\aoContactManager" `
+    -SolutionPath      "$projectRoot\Source\ContactManager.sln" `
+    -DotnetProjectPath "$projectRoot\Source\ContactManager\ContactManager.csproj" `
+    -BinPath           "$projectRoot\Source\ContactManager\bin\$Configuration\netstandard2.0" `
+    -Configuration     $Configuration `
     -DeploymentRoot    'C:\Deployments\aoContactManager' `
     -CleanFolders      @(
-                           "$projectRoot\source\ContactManager\bin"
-                           "$projectRoot\source\ContactManager\obj"
+                           "$projectRoot\Source\ContactManager\bin"
+                           "$projectRoot\Source\ContactManager\obj"
                        ) `
     -UiPath            "$projectRoot\ui" `
     -LocalDeployTarget  $LocalDeployTarget `

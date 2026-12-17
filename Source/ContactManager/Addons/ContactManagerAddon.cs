@@ -4,7 +4,14 @@ using System.Diagnostics;
 using Contensive.BaseClasses;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Addon entry point for the Contact Manager tool; routes the request to the list, search or detail form
+    /// </summary>
     public class ContactManagerAddon : AddonBaseClass {
+        /// <summary>
+        /// Message shown when a form post fails the CSRF check. Nothing is changed.
+        /// </summary>
+        internal const string csrfFailedMessage = "Your form could not be processed because it expired or did not come from this site. Nothing was changed. Please reload the Contact Manager and try again.";
         // 
         // =====================================================================================
         /// <summary>
@@ -18,6 +25,9 @@ namespace Contensive.Addons.ContactManager.Views {
             sw.Start();
             try {
                 //
+                // -- the tool edits people, passwords and group membership, administrators only
+                if (!cp.User.IsAdmin) { return "You must be an administrator to use the Contact Manager."; }
+                //
                 // -- if not running inside a portal, redirect to run within the CRM portal
                 if (!cp.AdminUI.EndpointContainsPortal()) {
                     return cp.AdminUI.RedirectToPortalFeature(Constants.guidCRMPortal, Constants.guidPortalFeatureContactManager, "");
@@ -30,6 +40,11 @@ namespace Contensive.Addons.ContactManager.Views {
                     // 
                     request.FormID = request.FormID != Constants.FormIdEnum.FormUnknown ? request.FormID : getDefaultFormId(request);
                     if (!string.IsNullOrEmpty(request.Button)) {
+                        // 
+                        // -- every button post can change data, so verify the form's CSRF token before processing anything
+                        if (!cp.Html.VerifyFormCsrf()) {
+                            return $"<div class=\"contactManager\"><p>{csrfFailedMessage}</p></div>";
+                        }
                         // 
                         // ----- Process Previous Forms
                         // 
@@ -75,11 +90,11 @@ namespace Contensive.Addons.ContactManager.Views {
                     // result = "<div class=ccbodyadmin>" & result & "</div>"
                     // 
                     // wrapper for style strength
-                    result = "<div class=\"contactManager\">" + result + "</div>";
+                    result = $"<div class=\"contactManager\">{result}</div>";
                 }
             } catch (Exception ex) {
                 cp.Site.ErrorReport(ex);
-                throw;
+                return "There was an error executing the Contact Manager.";
             }
             return result;
         }

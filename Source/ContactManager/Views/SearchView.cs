@@ -87,7 +87,7 @@ namespace Contensive.Addons.ContactManager.Views {
                 layout.includeBodyPadding = true;
                 layout.infoMessage = "";
                 layout.isOuterContainer = true;
-                layout.portalSubNavTitle = "";
+                layout.portalSubNavTitleList = new System.Collections.Generic.List<string>();
                 layout.successMessage = "";
                 layout.title = "Contact Manager - Create Search";
                 layout.warningMessage = "";
@@ -167,9 +167,9 @@ namespace Contensive.Addons.ContactManager.Views {
                                 Style = "ccAdminListRowOdd";
                             }
                             result += "<TR>";
-                            result += "<td class=\"p-1\" width=30 align=center class=\"" + Style + "\">" + cp.Html.CheckBox(GroupLabel, GroupChecked) + cp.Html.Hidden(GroupLabel + ".id", GroupID.ToString()) + "</TD>";
-                            result += "<td class=\"p-1\" width=30 align=right class=\"" + Style + "\">" + CS.GetInteger("CountOfID") + "</TD>";
-                            result += "<td class=\"p-1\" width=99% align=left class=\"" + Style + "\">" + GroupName + "</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=30 align=center>{cp.Html.CheckBox(GroupLabel, GroupChecked)}{cp.Html.Hidden($"{GroupLabel}.id", GroupID.ToString())}</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=30 align=right>{CS.GetInteger("CountOfID")}</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=99% align=left>{cp.Utils.EncodeHTML(GroupName)}</TD>";
                             result += "</TR>";
                             GroupPointer += 1;
                             CS.GoNext();
@@ -191,6 +191,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the people search tab of the search form
+        /// </summary>
         public static string getResponse_TabPeople(CPBaseClass cp, Controllers.ApplicationController ae) {
             string result = "";
             try {
@@ -380,10 +383,10 @@ namespace Contensive.Addons.ContactManager.Views {
                                     result += groupTab + "<TR><td class=\"p-1 cmRowCaption\">" + @field.fieldCaption + "</TD>";
 
                                     if (!string.IsNullOrEmpty(@field.fieldLookupContentName)) {
-                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectContent(@field.fieldName, @field.currentValue, @field.fieldLookupContentName, "", "Any", "form-control select") + "</TD>";
+                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectContent(@field.fieldName, @field.currentValue, @field.fieldLookupContentName, "", "Any", "form-select select") + "</TD>";
 
                                     } else {
-                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectList(@field.fieldName, @field.currentValue, @field.fieldLookupList, "Any", "form-control select") + "</TD>";
+                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectList(@field.fieldName, @field.currentValue, @field.fieldLookupList, "Any", "form-select select") + "</TD>";
 
                                     }
                                     result += "</TR>";
@@ -407,6 +410,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a search form button, saves the search criteria and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, Controllers.ApplicationController ae, RequestModel request) {
             var result = Constants.FormIdEnum.FormList;
             try {
@@ -441,12 +447,12 @@ namespace Contensive.Addons.ContactManager.Views {
                                     string ContactSearchCriteria = "";
                                     while (csField.OK()) {
                                         string FieldName = csField.GetText("name");
-                                        string FieldValue = cp.Doc.GetText(FieldName);
+                                        string FieldValue = removeCriteriaDelimiters(cp.Doc.GetText(FieldName));
                                         int fieldType = csField.GetInteger("Type");
                                         string NumericOption;
                                         switch (fieldType) {
                                             case Constants.FieldTypeDate: {
-                                                    NumericOption = cp.Doc.GetText(FieldName + "_D");
+                                                    NumericOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_D"));
                                                     if (!string.IsNullOrEmpty(NumericOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType + "\t" + FieldValue + "\t" + NumericOption;
 
@@ -460,7 +466,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                             case Constants.FieldTypeCurrency:
                                             case Constants.FieldTypeFloat:
                                             case Constants.FieldTypeInteger: {
-                                                    NumericOption = cp.Doc.GetText(FieldName + "_N");
+                                                    NumericOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_N"));
                                                     if (!string.IsNullOrEmpty(NumericOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType + "\t" + FieldValue + "\t" + NumericOption;
 
@@ -483,7 +489,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                     break;
                                                 }
                                             case Constants.FieldTypeText: {
-                                                    string TextOption = cp.Doc.GetText(FieldName + "_T");
+                                                    string TextOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_T"));
                                                     if (!string.IsNullOrEmpty(TextOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType.ToString() + "\t" + FieldValue + "\t" + TextOption;
 
@@ -524,19 +530,37 @@ namespace Contensive.Addons.ContactManager.Views {
         }
         // 
         // =================================================================================
+        /// <summary>
+        /// Search values are stored as a tab and newline delimited list and parsed later to build SQL criteria.
+        /// Remove the delimiters so a submitted value cannot add forged criteria lines.
+        /// </summary>
+        private static string removeCriteriaDelimiters(string value) {
+            return string.IsNullOrEmpty(value) ? "" : value.Replace("\t", " ").Replace("\r", " ").Replace("\n", " ");
+        }
         // 
+        // =================================================================================
+        // 
+        /// <summary>
+        /// Returns a radio button input
+        /// </summary>
         public static string getFormInputRadioBox(CPBaseClass cp, string ElementName, string ElementValue, string CurrentValue, string htmlId) {
             return cp.Html.RadioBox(ElementName, ElementValue, CurrentValue, "", htmlId);
         }
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a text input styled as a form control
+        /// </summary>
         public static string getFormInputText(CPBaseClass cp, string htmlName, string CurrentValue, string htmlId, string htmlClass) {
             return cp.Html.InputText(htmlName, CurrentValue, 255, htmlClass + " form-control", htmlId);
         }
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a date input
+        /// </summary>
         public static string getFormInputDate(CPBaseClass cp, string ElementName, DateTime CurrentValue, string ElementID) {
             return cp.Html5.InputDate(ElementName, CurrentValue, "", ElementID);
         }

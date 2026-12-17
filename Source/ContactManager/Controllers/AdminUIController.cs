@@ -9,11 +9,29 @@ using static Contensive.Addons.ContactManager.Controllers.HtmlController;
 
 
 namespace Contensive.Addons.ContactManager.Controllers {
+    /// <summary>
+    /// Builds report tables, cells and page bodies for the Contact Manager admin screens
+    /// </summary>
     public static  class AdminUIController {
+        /// <summary>
+        /// Sort state of a report column header
+        /// </summary>
         public enum SortingStateEnum {
+            /// <summary>
+            /// Column cannot be sorted
+            /// </summary>
             NotSortable = 0,
+            /// <summary>
+            /// Column is sorted ascending
+            /// </summary>
             SortableSetAZ = 1,
+            /// <summary>
+            /// Column is sorted descending
+            /// </summary>
             SortableSetza = 2,
+            /// <summary>
+            /// Column can be sorted but is not currently sorted
+            /// </summary>
             SortableNotSet = 3
         }
         //
@@ -29,6 +47,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //       RQS
         //       SortingState
         //
+        /// <summary>
+        /// Returns a report table header cell, with a sort link when the column is sortable
+        /// </summary>
         public static string getReport_CellHeader( int ColumnPtr, string Title, string Width, string Align, string ClassStyle, string RefreshQueryString, SortingStateEnum SortingState) {
             try {
                 if (string.IsNullOrEmpty(Title)) Title = "&nbsp;";
@@ -63,9 +84,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         /// <summary>
         /// returns the integer column ptr of the column last selected
         /// </summary>
-        /// <param name="core"></param>
-        /// <param name="DefaultSortColumnPtr"></param>
-        /// <returns></returns>
+        /// <param name="cp">The Contensive API object for the current request</param>
+        /// <param name="DefaultSortColumnPtr">The column pointer returned when the request does not select a column</param>
+        /// <returns>The column pointer last selected, or the default</returns>
         public static int getReportSortColumnPtr(CPBaseClass cp, int DefaultSortColumnPtr) {
             //
             string VarText = cp.Doc.GetText("ColPtr");
@@ -88,6 +109,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //   It is up to the calling program to call GetReportOrderBy to get the orderby and use it in the query to generate the cells
         //   This call returns a comma delimited list of integers representing the columns to sort
         //
+        /// <summary>
+        /// Returns the sort state requested for the selected report column, defaulting to ascending
+        /// </summary>
         public static int getReportSortType(CPBaseClass cp) {
             //
             string VarText = cp.Doc.GetText("ColPtr");
@@ -102,6 +126,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
             }
             return tempGetReportSortType;
         }
+        /// <summary>
+        /// Returns the opening td tag with the given width percentage
+        /// </summary>
         public static string kmaStartTableCell(string widthPercent ) {
             return "<td width=\"" + widthPercent + "\">";
         }
@@ -123,6 +150,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //}
         //
         //====================================================================================================
+        /// <summary>
+        /// Builds the HTML for a paged report table with optional sortable column headers
+        /// </summary>
         public static string getReport2(CPBaseClass cp, int RowCount, string[] ColCaption, string[] ColAlign, string[] ColWidth, string[,] Cells, int PageSize, int PageNumber, string PreTableCopy, string PostTableCopy, int DataRowCount, string ClassStyle, bool[] ColSortable, int DefaultSortColumnPtr) {
             string result = "";
             try {
@@ -290,6 +320,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         //
         //====================================================================================================
+        /// <summary>
+        /// Returns a report table cell with row striping and the requested alignment
+        /// </summary>
         public static string getReport_Cell( string copy, string align, int columns, int rowPointer) {
             string result = "\r\n<td valign=\"middle\" align=\"" + align + "\"";
             result += ((rowPointer % 2) > 0) ? " class=\"ccAdminListRowOdd\"" : " class=\"ccAdminListRowEven\"";
@@ -478,6 +511,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //}
         //
         //====================================================================================================
+        /// <summary>
+        /// Builds the admin page body with caption, left and right buttons, description and content
+        /// </summary>
         public static string getBody(CPBaseClass cp, string Caption, string ButtonListLeft, string ButtonListRight, bool AllowAdd, bool AllowDelete, string Description, string ContentSummary, string Content) {
             string result = "";
             string LeftButtons = "";

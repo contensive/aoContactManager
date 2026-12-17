@@ -6,10 +6,16 @@ using Contensive.BaseClasses;
 using Contensive.Models.Db;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Person detail form of the Contact Manager
+    /// </summary>
     public sealed class DetailView {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a detail form button and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, RequestModel request) {
             request.DetailMemberID = cp.Doc.GetInteger(Constants.RequestNameMemberID);
             switch (request.Button ?? "") {
@@ -22,7 +28,9 @@ namespace Contensive.Addons.ContactManager.Views {
                     }
                 case Constants.ButtonOK: {
                         savePersonFromStream(cp, request.DetailMemberID);
-                        return Constants.FormIdEnum.FormList;
+                        //
+                        // -- stay on the detail form when the save reported an error (like a rejected password) so the admin sees it
+                        return cp.UserError.OK() ? Constants.FormIdEnum.FormList : Constants.FormIdEnum.FormDetails;
                     }
                 case Constants.ButtonNewSearch: {
                         return Constants.FormIdEnum.FormSearch;
@@ -33,6 +41,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the person detail form for the given member
+        /// </summary>
         public static string getResponse(CPBaseClass cp, Controllers.ApplicationController ae, int DetailMemberID) {
             string result = "";
             try {
@@ -64,7 +75,12 @@ namespace Contensive.Addons.ContactManager.Views {
                     // 
                     cp.Doc.AddRefreshQueryString("tab", "");
                     string ButtonList = Constants.ButtonCancel + "," + Constants.ButtonSave + "," + Constants.ButtonOK + "," + Constants.ButtonNewSearch;
-                    string Header = "<div>" + memberName + "</div>";
+                    string Header = $"<div>{cp.Utils.EncodeHTML(memberName)}</div>";
+                    if (!cp.UserError.OK()) {
+                        //
+                        // -- show errors from the save, like a password that does not meet the site's password policy
+                        Header += $"<div class=\"alert alert-danger mt-2\">{cp.UserError.GetList()}</div>";
+                    }
                     // 
                     var Nav = new TabController();
                     Nav.addEntry("Contact", getFormDetail_TabContact(cp, csPerson), "ccAdminTab");
@@ -89,6 +105,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the contact information tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabContact(CPBaseClass cp, CPCSBaseClass csPerson) {
             string result = "";
             try {
@@ -156,6 +175,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the group permissions tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabPermissions(CPBaseClass cp, CPCSBaseClass CS) {
             string result = "";
             try {
@@ -170,8 +192,10 @@ namespace Contensive.Addons.ContactManager.Views {
 
                     result += getFormDetail_DividerRow(cp, "Login");
                     result += getFormDetail_InputTextRow(cp, "Username", "Username", CS.GetText("Username"), false);
-                    result += getFormDetail_InputTextRow(cp, "Password", "Password", CS.GetText("Password"), true);
-                    result += getFormDetail_InputBooleanRow(cp, "Allow Auto Login", "AutoLogin", CS.GetBoolean("AutoLogin").ToString());
+                    //
+                    // -- never render the stored password. A blank input keeps the current password, see savePersonFromStream
+                    result += getFormDetail_InputTextRow(cp, "Password", "Password", "", true);
+                    result += getFormDetail_InputBooleanRow(cp, "Allow Auto Login", "AutoLogin", CS.GetBoolean("AutoLogin"));
                     result += "</table>";
                 }
                 result = "<div STYLE=\"width:100%;\" class=\"cmBody ccPanel3DReverse\">" + result + "</div>";
@@ -184,6 +208,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the notes tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabNotes(CPBaseClass cp, CPCSBaseClass CS) {
             string getFormDetail_TabNotesRet = default;
             string result = "";
@@ -211,6 +238,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the photo tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabPhoto(CPBaseClass cp, CPCSBaseClass CS) {
             string result = "";
             try {
@@ -237,6 +267,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and a text or password input
+        /// </summary>
         public static string getFormDetail_InputTextRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue, bool IsPassword) {
             string result;
 
@@ -245,7 +278,9 @@ namespace Contensive.Addons.ContactManager.Views {
 
 
                 if (IsPassword) {
-                    result += "<input type=password name=\"" + FieldName + "\" value=\"" + cp.Utils.EncodeHTML(DefaultValue) + "\" style=\"width:300px;\">";
+                    //
+                    // -- the value is always empty, the stored password is never sent to the browser
+                    result += $"<input type=password name=\"{FieldName}\" value=\"\" autocomplete=\"new-password\" style=\"width:300px;\"><div class=\"form-text\">Leave blank to keep the current password.</div>";
                 } else {
                     result += "<input type=text name=\"" + FieldName + "\" value=\"" + cp.Utils.EncodeHTML(DefaultValue) + "\" style=\"width:350px;\">";
                 }
@@ -259,13 +294,13 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
-        public static string getFormDetail_InputBooleanRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
+        /// <summary>
+        /// Returns a table row with a caption and a checkbox
+        /// </summary>
+        public static string getFormDetail_InputBooleanRow(CPBaseClass cp, string Caption, string FieldName, bool DefaultValue) {
             try {
-                string result = "";
-                result = "<TR><td style=\"TEXT-ALIGN:left;PADDING-LEFT:20px;\">" + Caption + ":</TD><td style=\"TEXT-ALIGN:left;\">";
-
-
-                result += "<input type=checkbox name=\"" + FieldName + "\" value=\"" + DefaultValue + "\">";
+                string result = $"<TR><td style=\"TEXT-ALIGN:left;PADDING-LEFT:20px;\">{Caption}:</TD><td style=\"TEXT-ALIGN:left;\">";
+                result += cp.Html.CheckBox(FieldName, DefaultValue);
                 result += "</TD></TR>";
                 return result;
             } catch (Exception ex) {
@@ -276,6 +311,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and an HTML editor
+        /// </summary>
         public static string getFormDetail_InputHTMLRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
 
             try {
@@ -293,6 +331,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and an image upload input
+        /// </summary>
         public static string getFormDetail_InputImageRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
             try {
                 string result = "<TR><td style=\"TEXT-ALIGN:left;PADDING-LEFT:20px;\">" + Caption + ":</TD><td style=\"TEXT-ALIGN:left;\">";
@@ -302,22 +343,14 @@ namespace Contensive.Addons.ContactManager.Views {
                     result += cp.Html.InputFile(FieldName);
                     result += "</TD></TR>";
                 } else {
+                    //
+                    // -- the image table goes inside the value cell opened above, then the cell and row are closed
                     string Filename = cp.Utils.EncodeHTML(DefaultValue);
-                    string EncodedLink = cp.Utils.EncodeUrl(cp.Http.CdnFilePathPrefixAbsolute + DefaultValue);
-                    result = "<table border=0 width=100% cellspacing=0 cellpadding=4><TR><td width=200><a href=\"" + EncodedLink + "\" target=\"_blank\"><img src=\"" + EncodedLink + "\" width=200 border=0></a></TD><td width=100% valign=top><div style=\"height:20px;\">Filename:&nbsp;" + Filename + "</div><div style=\"height:20px;\">URL:&nbsp;" + EncodedLink + "</div><div style=\"height:20px;\"><a href=\"" + EncodedLink + "\" target=\"_blank\">Click for Full Size</A></div><div style=\"height:20px;\"><span style=\"width:100px;\">Delete:</span>" + cp.Html.CheckBox(FieldName + ".DeleteFlag", false) + "</div><div style=\"height:20px;\"><span style=\"width:100px;\">Change:</span>" + cp.Html.InputFile(FieldName) + "</div></TD></TR></table></TD></TR>";
-
-
-
-
-
-
-
-
-
-
-
+                    string EncodedLink = cp.Utils.EncodeHTML($"{cp.Http.CdnFilePathPrefixAbsolute}{DefaultValue}");
+                    result += $"<table border=0 width=100% cellspacing=0 cellpadding=4><TR><td width=200><a href=\"{EncodedLink}\" target=\"_blank\"><img src=\"{EncodedLink}\" width=200 border=0></a></TD><td width=100% valign=top><div style=\"height:20px;\">Filename:&nbsp;{Filename}</div><div style=\"height:20px;\">URL:&nbsp;{EncodedLink}</div><div style=\"height:20px;\"><a href=\"{EncodedLink}\" target=\"_blank\">Click for Full Size</A></div><div style=\"height:20px;\"><span style=\"width:100px;\">Delete:</span>{cp.Html.CheckBox($"{FieldName}.DeleteFlag", false)}</div><div style=\"height:20px;\"><span style=\"width:100px;\">Change:</span>{cp.Html.InputFile(FieldName)}</div></TD></TR></table>";
+                    result += "</TD></TR>";
                 }
-                return "";
+                return result;
             } catch (Exception ex) {
                 cp.Site.ErrorReport(ex);
                 throw;
@@ -326,6 +359,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a divider row with the given caption
+        /// </summary>
         public static string getFormDetail_DividerRow(CPBaseClass cp, string Caption) {
             try {
                 string result = Caption.Replace(" ", "&nbsp;");
@@ -342,30 +378,40 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Saves the person fields submitted on the detail form to the person record
+        /// </summary>
         public static string savePersonFromStream(CPBaseClass cp, int personId) {
             string result = "";
             try {
+                //
+                // -- Execute verifies the token before any button is processed; checked again here so this save can never run without it
+                if (!cp.Html.VerifyFormCsrf()) {
+                    cp.UserError.Add(ContactManagerAddon.csrfFailedMessage);
+                    return result;
+                }
+                string newPassword = "";
                 using (var csPerson = cp.CSNew()) {
-                    if (csPerson.Open("people", "id=" + personId)) {
-                        csPerson.SetField("name", cp.Doc.GetText("name"));
-                        csPerson.SetField("FirstName", cp.Doc.GetText("FirstName"));
-                        csPerson.SetField("LastName", cp.Doc.GetText("LastName"));
+                    if (csPerson.Open("people", $"id={personId}")) {
+                        csPerson.SetField("name", cp.Doc.GetTextSafe("name"));
+                        csPerson.SetField("FirstName", cp.Doc.GetTextSafe("FirstName"));
+                        csPerson.SetField("LastName", cp.Doc.GetTextSafe("LastName"));
                         // 
                         // Contact
                         // 
                         csPerson.SetField("email", cp.Doc.GetText("email"));
-                        csPerson.SetField("Phone", cp.Doc.GetText("Phone"));
-                        csPerson.SetField("Fax", cp.Doc.GetText("Fax"));
-                        csPerson.SetField("Address", cp.Doc.GetText("Address"));
-                        csPerson.SetField("Address2", cp.Doc.GetText("Address2"));
-                        csPerson.SetField("City", cp.Doc.GetText("City"));
-                        csPerson.SetField("State", cp.Doc.GetText("State"));
-                        csPerson.SetField("Zip", cp.Doc.GetText("Zip"));
+                        csPerson.SetField("Phone", cp.Doc.GetTextSafe("Phone"));
+                        csPerson.SetField("Fax", cp.Doc.GetTextSafe("Fax"));
+                        csPerson.SetField("Address", cp.Doc.GetTextSafe("Address"));
+                        csPerson.SetField("Address2", cp.Doc.GetTextSafe("Address2"));
+                        csPerson.SetField("City", cp.Doc.GetTextSafe("City"));
+                        csPerson.SetField("State", cp.Doc.GetTextSafe("State"));
+                        csPerson.SetField("Zip", cp.Doc.GetTextSafe("Zip"));
                         // 
                         // Company
                         // 
-                        csPerson.SetField("Company", cp.Doc.GetText("Company"));
-                        csPerson.SetField("Title", cp.Doc.GetText("Title"));
+                        csPerson.SetField("Company", cp.Doc.GetTextSafe("Company"));
+                        csPerson.SetField("Title", cp.Doc.GetTextSafe("Title"));
                         // 
                         // Birthday
                         // 
@@ -375,12 +421,12 @@ namespace Contensive.Addons.ContactManager.Views {
                         // 
                         // Notes
                         // 
-                        string Copy = cp.Doc.GetText("AppendNotes");
+                        string Copy = cp.Doc.GetTextSafe("AppendNotes");
                         if (!string.IsNullOrEmpty(Copy)) {
                             Copy = $"<div style=\"margin-top:10px;border-top:1px dashed black;\">Added {DateTime.Now} by {cp.Content.GetRecordName("people", cp.User.Id)}</div><div style=\"margin-left:20px;margin-top:5px;\">{Copy}</div>";
 
                         }
-                        csPerson.SetField("NotesFilename", cp.Doc.GetText("NotesFilename") + Copy);
+                        csPerson.SetField("NotesFilename", $"{cp.Doc.GetTextSafe("NotesFilename")}{Copy}");
                         // 
                         // Photos
                         // 
@@ -417,15 +463,24 @@ namespace Contensive.Addons.ContactManager.Views {
                         // Permissions
                         // 
                         csPerson.SetField("Username", cp.Doc.GetText("Username"));
-                        csPerson.SetField("Password", cp.Doc.GetText("Password"));
                         csPerson.SetField("AutoLogin", cp.Doc.GetBoolean("AutoLogin"));
+                        //
+                        // -- the password input is always rendered blank, so only a non-empty post changes it (set below, after this record is saved)
+                        newPassword = cp.Doc.GetText("Password");
                         // 
                         // Groups
                         // 
                         saveMemberRules(cp, csPerson);
                     }
                     csPerson.Close();
-
+                }
+                if (!string.IsNullOrEmpty(newPassword)) {
+                    //
+                    // -- cp.User.SetPassword applies the site's password policy and stores the hash (or plain text only if the site allows it)
+                    string userErrorMessage = "";
+                    if (!cp.User.SetPassword(newPassword, personId, ref userErrorMessage)) {
+                        cp.UserError.Add(string.IsNullOrEmpty(userErrorMessage) ? "The password was not changed because it does not meet the password requirements." : $"The password was not changed. {userErrorMessage}");
+                    }
                 }
             } catch (Exception ex) {
                 cp.Site.ErrorReport(ex);
@@ -436,6 +491,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // ========================================================================
         // 
+        /// <summary>
+        /// Builds the groups tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabGroup(CPBaseClass cp, CPCSBaseClass CSMember) {
             try {
                 string result = "";
@@ -493,18 +551,17 @@ namespace Contensive.Addons.ContactManager.Views {
                         // 
                         // Output all the groups, with the active and dateexpires from those joined
                         // 
-                        string SectionName = "";
                         GroupCount = 0;
                         bool CanSeeHiddenGroups = cp.User.IsDeveloper;
                         while (CS.OK()) {
                             string GroupName = CS.GetText("GroupName");
                             if (!GroupName.StartsWith("_") | CanSeeHiddenGroups) {
-                                string GroupCaption = CS.GetText("GroupCaption");
+                                string GroupCaption = cp.Utils.EncodeHTML(CS.GetText("GroupCaption"));
                                 int GroupID = CS.GetInteger("ID");
                                 if (string.IsNullOrEmpty(GroupCaption)) {
-                                    GroupCaption = GroupName;
+                                    GroupCaption = cp.Utils.EncodeHTML(GroupName);
                                     if (string.IsNullOrEmpty(GroupCaption)) {
-                                        GroupCaption = "Group&nbsp;" + GroupID;
+                                        GroupCaption = $"Group&nbsp;{GroupID}";
                                     }
                                 }
                                 bool GroupActive = false;
@@ -527,13 +584,6 @@ namespace Contensive.Addons.ContactManager.Views {
                                     ReportLink = "<a href=\"?af=12&rid=35&recordid=" + GroupID + "\" target=_blank>Group&nbsp;Report</a>";
                                 } else {
                                     ReportLink = "&nbsp;";
-                                }
-                                string Caption;
-                                // 
-                                if (GroupCount == 0) {
-                                    Caption = "Groups";
-                                } else {
-                                    Caption = "&nbsp;";
                                 }
                                 sb.Append(cp.Html.Hidden("Memberrules." + GroupCount + ".ID", GroupID.ToString()));
                                 GroupCaption = GroupCaption.Replace(" ", "&nbsp;");

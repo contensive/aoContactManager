@@ -21,6 +21,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         private List<TabType> Tabs;
         //
+        /// <summary>
+        /// Creates an empty tab set
+        /// </summary>
         public TabController() {
             Tabs = new List<TabType>();
         }
@@ -40,7 +43,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
                 Tabs.Add(new TabType() {
                     AjaxLink = AjaxLink,
                     caption = Caption,
-                    ContainerClass = (String.IsNullOrWhiteSpace(ContainerClass)) ? ContainerClass : "ccLiveTab",
+                    ContainerClass = string.IsNullOrWhiteSpace(ContainerClass) ? "ccLiveTab" : ContainerClass,
                     IsHit = IsHit,
                     Link = Link,
                     LiveBody = LiveBody
@@ -50,10 +53,16 @@ namespace Contensive.Addons.ContactManager.Controllers {
             }
         }
         //
+        /// <summary>
+        /// Adds a tab with the given caption and body
+        /// </summary>
         public void addEntry(string Caption, string LiveBody) {
             addEntry(Caption, "", "", LiveBody, false, "ccAdminTab");
         }
         //
+        /// <summary>
+        /// Adds a tab with the given caption and body; the style prefix is not used
+        /// </summary>
         public void addEntry(string Caption, string LiveBody, string StylePrefix) {
             addEntry(Caption, "", "", LiveBody, false, "ccAdminTab");
         }
@@ -72,7 +81,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
 
                 if (Tabs.Count>0) {
                     //
-                    // -- bootstrap 4 version
+                    // -- bootstrap 5 version
                     string tabHtmlClass = "nav-link active";
                     var tabList = new List<string>();
                     string containerHtmlClass = "tab-pane container-full active";
@@ -81,7 +90,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
                         string containerHtmlId = "container" + cp.Utils.GetRandomInteger().ToString();
                         //
                         // -- tab
-                        string item = HtmlController.a(tab.caption, "#" + containerHtmlId, tabHtmlClass).Replace(">", " data-toggle=\"tab\">");
+                        string item = HtmlController.a(tab.caption, "#" + containerHtmlId, tabHtmlClass).Replace(">", " data-bs-toggle=\"tab\">");
                         tabList.Add(cp.Html.li(item, "", "nav-item"));
                         //
                         // -- container

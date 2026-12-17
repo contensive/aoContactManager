@@ -5,16 +5,19 @@ using Contensive.BaseClasses;
 using Contensive.Models.Db;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Search result list form of the Contact Manager
+    /// </summary>
     public sealed class ListView {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a list form button, including the group tool, and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, Controllers.ApplicationController ae, RequestModel request) {
             var resultFormId = Constants.FormIdEnum.FormList;
             try {
-                // 
-                cp.Utils.AppendLog("ListFormController.ProcessRequest, enter");
-                // 
                 switch (request.Button ?? "") {
                     case Constants.ButtonNewSearch: {
                             ae.userProperties.contactSearchCriteria = "";
@@ -27,9 +30,18 @@ namespace Contensive.Addons.ContactManager.Views {
                             // 
                             // Add to or remove from group
                             // 
+                            //
+                            // -- Execute verifies the token before any button is processed; checked again here so bulk actions can never run without it
+                            if (!cp.Html.VerifyFormCsrf()) {
+                                ae.statusMessage = $"<P>{ContactManagerAddon.csrfFailedMessage}<P>";
+                                return Constants.FormIdEnum.FormList;
+                            }
                             string SQLCriteria = "(1=1)";
                             string SearchCaption = "";
-                            buildSearch(cp, ae, ref SQLCriteria, ref SearchCaption);
+                            buildSearch(cp, ae, ref SQLCriteria, ref SearchCaption, out string searchWarning);
+                            if (!string.IsNullOrEmpty(searchWarning) && request.GroupToolSelect != 0) {
+                                ae.statusMessage = $"<P>{searchWarning} No one in the search results was changed.<P>";
+                            }
                             string GroupName;
                             int RowPointer;
                             int memberID;
@@ -66,7 +78,9 @@ namespace Contensive.Addons.ContactManager.Views {
                                             // Add everyone in search criteria to this group (only members not already in group)
                                             //
                                             int CCID = cp.Content.GetID("Member Rules");
-                                            SQL = $"insert into ccMemberRules (Active,ContentControlID,GroupID,MemberID) select 1,{CCID},{request.GroupID},ccMembers.ID from ccMembers where {SQLCriteria} and ccMembers.ID not in (select MemberID from ccMemberRules where GroupID={request.GroupID})";
+                                            // -- the join is needed because group criteria reference ccMemberRules; distinct adds each person once
+                                            string sqlGroupId = cp.Db.EncodeSQLNumber(request.GroupID);
+                                            SQL = $"insert into ccMemberRules (Active,ContentControlID,GroupID,MemberID) select distinct 1,{cp.Db.EncodeSQLNumber(CCID)},{sqlGroupId},ccMembers.ID from ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID where ({SQLCriteria}) and not exists (select 1 from ccMemberRules r where r.MemberID=ccMembers.ID and r.GroupID={sqlGroupId})";
 
 
                                             cp.Db.ExecuteNonQuery(SQL);
@@ -93,7 +107,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                 for (RowPointer = 0; RowPointer <= loopTo1; RowPointer++) {
                                                     if (cp.Doc.GetBoolean("M." + RowPointer)) {
                                                         memberID = cp.Doc.GetInteger("MID." + RowPointer);
-                                                        cp.Content.Delete("Member Rules", "(GroupID=" + request.GroupID + ")and(MemberID=" + memberID + ")");
+                                                        cp.Content.Delete("Member Rules", $"(GroupID={cp.Db.EncodeSQLNumber(request.GroupID)})and(MemberID={cp.Db.EncodeSQLNumber(memberID)})");
                                                     }
                                                 }
                                             }
@@ -101,7 +115,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                             // 
                                             // Remove everyone in search criteria from this group
                                             // 
-                                            SQL = "delete from ccMemberRules where GroupID=" + request.GroupID + " and MemberID in ( select ccMembers.ID from (ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID )  where " + SQLCriteria + ")";
+                                            SQL = $"delete from ccMemberRules where GroupID={cp.Db.EncodeSQLNumber(request.GroupID)} and MemberID in (select ccMembers.ID from (ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID) where {SQLCriteria})";
 
 
 
@@ -161,7 +175,6 @@ namespace Contensive.Addons.ContactManager.Views {
                                             }
                                             if (!Aborttask) {
                                                 string SQLFrom = "ccMembers";
-                                                int JoinTableCnt = 0;
                                                 if (!string.IsNullOrEmpty(ae.userProperties.contactGroupCriteria)) {
                                                     SQLFrom = "(" + SQLFrom + " left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID )";
                                                 }
@@ -268,7 +281,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                 for (RowPointer = 0; RowPointer <= loopTo3; RowPointer++) {
                                                     if (cp.Doc.GetBoolean("M." + RowPointer)) {
                                                         memberID = cp.Doc.GetInteger("MID." + RowPointer);
-                                                        cp.Db.ExecuteNonQuery("update ccMembers set AllowBulkEmail=1 where ID=" + memberID);
+                                                        cp.Db.ExecuteNonQuery($"update ccMembers set AllowBulkEmail=1 where ID={cp.Db.EncodeSQLNumber(memberID)}");
                                                         RecordCnt += 1;
                                                     }
                                                 }
@@ -278,7 +291,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                             // 
                                             // Set for everyone in search criteria
                                             // 
-                                            SQL = "Update ccMembers set AllowBulkEmail=1 where ID in ( select Distinct ccMembers.ID from (ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID ) " + SQLCriteria + ")";
+                                            SQL = $"Update ccMembers set AllowBulkEmail=1 where ID in (select distinct ccMembers.ID from (ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID) where {SQLCriteria})";
 
 
 
@@ -294,12 +307,9 @@ namespace Contensive.Addons.ContactManager.Views {
                             break;
                         }
                 }
-                // 
-                cp.Utils.AppendLog("ListFormController.ProcessRequest, exit");
-                // 
             } catch (Exception ex) {
                 // 
-                cp.Utils.AppendLog("ListFormController.ProcessRequest, exception [" + ex.ToString() + "]");
+                cp.Utils.AppendLog($"ListView.processRequest, exception [{ex}]");
                 // 
                 cp.Site.ErrorReport(ex);
                 throw;
@@ -309,6 +319,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the list of people matching the saved search
+        /// </summary>
         public static string getResponse(CPBaseClass cp, Controllers.ApplicationController ae) {
             string result = "";
             try {
@@ -328,6 +341,9 @@ namespace Contensive.Addons.ContactManager.Views {
                     if (pageSize == 0) {
                         pageSize = 50;
                     }
+                    //
+                    // -- the cell array and the query are sized from pageSize, so keep it in a sane range
+                    pageSize = Math.Max(1, Math.Min(500, pageSize));
                     int PageNumber = cp.Doc.GetInteger(Constants.RequestNamePageNumber);
                     if (PageNumber == 0) {
                         PageNumber = 1;
@@ -421,19 +437,17 @@ namespace Contensive.Addons.ContactManager.Views {
                     RQS = cp.Utils.ModifyQueryString(RQS, "tab", "", false);
                     string Criteria = "(1=1)";
                     string SearchCaption = "";
-                    buildSearch(cp, ae, ref Criteria, ref SearchCaption);
+                    buildSearch(cp, ae, ref Criteria, ref SearchCaption, out string searchWarning);
                     // 
                     // Get DataRowCount
                     // This had been commented out - but it is needed for the "matches found" caption
                     // 
-                    string SQL = "Select distinct ccMembers.ID from ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID where " + Criteria;
-
-
+                    string SQL = $"select count(distinct ccMembers.ID) as cnt from ccMembers left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID where {Criteria}";
                     using (var CS = cp.CSNew()) {
                         CS.OpenSQL(SQL);
                         var DataRowCount = default(int);
                         if (CS.OK()) {
-                            DataRowCount = CS.GetRowCount();
+                            DataRowCount = CS.GetInteger("cnt");
                         }
                         CS.Close();
                         // 
@@ -459,16 +473,14 @@ namespace Contensive.Addons.ContactManager.Views {
                                 Cells[RowPointer, CPtr] = CheckBox + cp.Html.Hidden("MID." + RowPointer, RecordID.ToString());
                                 CPtr += 1;
                                 string RecordName = CS.GetText("name");
-                                if (string.IsNullOrEmpty(RecordName)) {
-                                    RecordName = DefaultName + "&nbsp;" + RecordID;
-                                }
-                                Cells[RowPointer, CPtr] = "<a href=\"?" + RQS + "&" + Constants.RequestNameMemberID + "=" + RecordID + "\">" + RecordName + "</a>";
+                                RecordName = string.IsNullOrEmpty(RecordName) ? $"{DefaultName}&nbsp;{RecordID}" : cp.Utils.EncodeHTML(RecordName);
+                                Cells[RowPointer, CPtr] = $"<a href=\"?{RQS}&{Constants.RequestNameMemberID}={RecordID}\">{RecordName}</a>";
                                 CPtr += 1;
-                                Cells[RowPointer, CPtr] = CS.GetText("OrgName");
+                                Cells[RowPointer, CPtr] = cp.Utils.EncodeHTML(CS.GetText("OrgName"));
                                 CPtr += 1;
-                                Cells[RowPointer, CPtr] = CS.GetText("phone");
+                                Cells[RowPointer, CPtr] = cp.Utils.EncodeHTML(CS.GetText("phone"));
                                 CPtr += 1;
-                                Cells[RowPointer, CPtr] = CS.GetText("email");
+                                Cells[RowPointer, CPtr] = cp.Utils.EncodeHTML(CS.GetText("email"));
                                 CPtr += 1;
                                 RowPointer += 1;
                                 CS.GoNext();
@@ -477,17 +489,12 @@ namespace Contensive.Addons.ContactManager.Views {
                         CS.Close();
                         result += cp.Html.Hidden("M.Count", RowPointer.ToString());
                         string BlankPanel = "<div class=\"cmBody ccPanel3DReverse\">x</div>";
-                        string RowPageSize = "<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1\" class=APLeft>Rows Per Page</TD><td class=\"p-1\" class=apright>" + cp.Html5.InputText(Constants.RequestNamePageSize, 4, pageSize.ToString()) + "</TD></TR></Table>";
+                        string RowPageSize = $"<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\">Rows Per Page</TD><td class=\"p-1 APRight\">{cp.Html5.InputText(Constants.RequestNamePageSize, 4, pageSize.ToString())}</TD></TR></Table>";
 
 
 
 
-                        string RowGroups = "<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1\" valign=top class=APLeft>Actions</TD><td class=\"p-1\" class=APRight><div class=\"APRight\">Source Contacts</div><div class=\"form-check\"><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolSelect", 0, 0, "form-check-input", "js-source-on-page") + "&nbsp;<label for=\"js-source-on-page\">Only those selected on this page</label></div><div class=\"APRight form-check\"><input class=\"form-check-input\" type=radio name=GroupToolSelect value=1 id=\"js-source-everyone\">&nbsp;<label for=\"js-source-everyone\">Everyone in search results</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight>Perform Action</div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 0, 0, "form-check-input", "js-action-none") + " <label for=\"js-action-none\">No Action</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 1, 0, "form-check-input", "js-action-add") + " <label for=\"js-action-add\">Add to Target Group</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 2, 0, "form-check-input", "js-action-remove") + " <label for=\"js-action-remove\">Remove from Target Group</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 3, 0, "form-check-input", "js-action-export") + " <label for=\"js-action-export\">Export comma delimited file</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 4, 0, "form-check-input", "js-action-allowEmail") + " <label for=\"js-action-allowEmail\">Set Allow Group Email</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></label></div><div class=APRight style=\"padding-bottom:6px;\">Target Group</div><div class=\"APRight form-check\">" + cp.Html.SelectContent("GroupID", GroupID.ToString(), "Groups", "", "Select Target Group", "form-control") + "</div></div></TD></TR></Table>";
-
-
-
-
-
+                        string RowGroups = $"<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\" valign=top>Actions</TD><td class=\"p-1 APRight\"><div class=\"APRight\">Source Contacts</div><div class=\"form-check\"><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolSelect", 0, 0, "form-check-input", "js-source-on-page")}&nbsp;<label for=\"js-source-on-page\">Only those selected on this page</label></div><div class=\"APRight form-check\"><input class=\"form-check-input\" type=radio name=GroupToolSelect value=1 id=\"js-source-everyone\">&nbsp;<label for=\"js-source-everyone\">Everyone in search results</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight>Perform Action</div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 0, 0, "form-check-input", "js-action-none")} <label for=\"js-action-none\">No Action</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 1, 0, "form-check-input", "js-action-add")} <label for=\"js-action-add\">Add to Target Group</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 2, 0, "form-check-input", "js-action-remove")} <label for=\"js-action-remove\">Remove from Target Group</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 3, 0, "form-check-input", "js-action-export")} <label for=\"js-action-export\">Export comma delimited file</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 4, 0, "form-check-input", "js-action-allowEmail")} <label for=\"js-action-allowEmail\">Set Allow Group Email</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight style=\"padding-bottom:6px;\">Target Group</div><div class=\"APRight form-check\">{cp.Html.SelectContent("GroupID", GroupID.ToString(), "Groups", "", "Select Target Group", "form-select")}</div></div></TD></TR></Table>";
 
 
 
@@ -502,7 +509,12 @@ namespace Contensive.Addons.ContactManager.Views {
 
 
 
-                        string ActionPanel = "" + Environment.NewLine + "<style>.APLeft{width:100px;text-align:left;}.APRight{text-align:left;}.APRightIndent{text-align:left;padding-left:10px;}</style>" + Environment.NewLine + BlankPanel.Replace("x", RowPageSize) + BlankPanel.Replace("x", RowGroups) + "";
+
+
+
+
+
+                        string ActionPanel = $"{Environment.NewLine}<style>.contactManager .APLeft{{width:100px;text-align:left;}}.contactManager .APRight{{text-align:left;}}.contactManager .APRightIndent{{text-align:left;padding-left:10px;}}</style>{Environment.NewLine}{BlankPanel.Replace("x", RowPageSize)}{BlankPanel.Replace("x", RowGroups)}";
 
 
 
@@ -523,7 +535,6 @@ namespace Contensive.Addons.ContactManager.Views {
                             "<p>" + DataRowCount + " Matches found" + ae.statusMessage;
 
 
-                        string ButtonList = Constants.ButtonApply + "," + Constants.ButtonNewSearch;
                         string PreTableCopy = "";
                         string Body = AdminUIController.getReport2(cp, RowPointer, ColCaption, ColAlign, ColWidth, Cells, pageSize, PageNumber, PreTableCopy, PostTableCopy, DataRowCount, "ccPanel", ColSortable, SortColPtr);
                         // 
@@ -535,10 +546,10 @@ namespace Contensive.Addons.ContactManager.Views {
                         layout.includeBodyPadding = true;
                         layout.infoMessage = "";
                         layout.isOuterContainer = true;
-                        layout.portalSubNavTitle = "";
+                        layout.portalSubNavTitleList = new System.Collections.Generic.List<string>();
                         layout.successMessage = "";
                         layout.title = "Contact Manager";
-                        layout.warningMessage = "";
+                        layout.warningMessage = searchWarning;
                         layout.addFormButton(Constants.ButtonApply);
                         layout.addFormButton(Constants.ButtonNewSearch);
                         // 
@@ -561,6 +572,21 @@ namespace Contensive.Addons.ContactManager.Views {
         /// <param name="return_Criteria"></param>
         /// <param name="return_SearchCaption"></param>
         public static void buildSearch(CPBaseClass cp, Controllers.ApplicationController ae, ref string return_Criteria, ref string return_SearchCaption) {
+            buildSearch(cp, ae, ref return_Criteria, ref return_SearchCaption, out _);
+        }
+        // 
+        // =================================================================================
+        /// <summary>
+        /// Builds the SQL criteria and caption for the saved search. A saved criterion whose field is not a valid people field
+        /// fails closed: it adds AND(1=0) so the search, and every bulk action that uses it, matches no one.
+        /// </summary>
+        /// <param name="cp"></param>
+        /// <param name="ae"></param>
+        /// <param name="return_Criteria"></param>
+        /// <param name="return_SearchCaption"></param>
+        /// <param name="return_Warning">Empty, or a message for the admin when a criterion was rejected</param>
+        public static void buildSearch(CPBaseClass cp, Controllers.ApplicationController ae, ref string return_Criteria, ref string return_SearchCaption, out string return_Warning) {
+            return_Warning = "";
             try {
                 string LookupName;
                 int ContactContentID;
@@ -598,19 +624,36 @@ namespace Contensive.Addons.ContactManager.Views {
                         if (!string.IsNullOrEmpty(CriteriaValues[CriteriaPointer])) {
                             hint += ",130";
                             FieldParms = CriteriaValues[CriteriaPointer].Split('\t');
+                            //
+                            // -- a malformed saved criterion fails closed (no rows), never silently widens the search
+                            if (FieldParms.Length - 1 < 3) {
+                                return_Criteria += "AND(1=0)";
+                                return_Warning = "The saved search includes an unreadable criterion, so it matches no one. Click New Search to create a new search.";
+                                continue;
+                            }
                             if (FieldParms.Length - 1 >= 3) {
                                 // 
                                 // Look up caption
                                 // 
                                 FieldCaption = "";
-                                SQL = "select caption,LookupContentID from ccfields where name=" + cp.Db.EncodeSQLText(FieldParms[0]) + " and contentid=" + ContactContentID;
+                                bool fieldFound = false;
+                                SQL = $"select caption,LookupContentID from ccfields where name={cp.Db.EncodeSQLText(FieldParms[0])} and contentid={ContactContentID}";
                                 using (var CS = cp.CSNew()) {
                                     CS.OpenSQL(SQL);
                                     if (CS.OK()) {
+                                        fieldFound = true;
                                         FieldCaption = CS.GetText("caption");
                                         FieldContentLookupID = CS.GetInteger("LookupContentID");
                                     }
                                     CS.Close();
+                                }
+                                //
+                                // -- the field name is spliced into the SQL below, so only accept a name that is a real field of people
+                                // -- a rejected criterion fails closed (no rows), never silently widens the search
+                                if (!fieldFound || !System.Text.RegularExpressions.Regex.IsMatch(FieldParms[0], "^[A-Za-z0-9_]+$")) {
+                                    return_Criteria += "AND(1=0)";
+                                    return_Warning = "The saved search includes a field that is not a valid people field, so it matches no one. Click New Search to create a new search.";
+                                    continue;
                                 }
                                 if (string.IsNullOrEmpty(FieldCaption)) {
                                     FieldCaption = FieldParms[0];
@@ -676,7 +719,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                     LookupName = FieldParms[2];
                                                 }
 
-                                                return_Criteria = return_Criteria + "AND(ccMembers." + FieldParms[0] + "=" + FieldParms[2] + ")";
+                                                return_Criteria = return_Criteria + $"AND(ccMembers.{FieldParms[0]}={cp.Db.EncodeSQLNumber(cp.Utils.EncodeInteger(FieldParms[2]))})";
                                                 return_SearchCaption += ", " + FieldCaption + " = " + LookupName;
                                             }
                                             break;
@@ -795,7 +838,7 @@ namespace Contensive.Addons.ContactManager.Views {
                         } else {
                             return_SearchCaption += ", in group '" + getGroupCaption(cp, cp.Utils.EncodeInteger(GroupIDs[GroupPtr])) + "'";
                         }
-                        return_Criteria = return_Criteria + "AND((ccMemberRules.GroupID=" + GroupIDs[0] + ")and((ccMemberRules.DateExpires is null)or(ccMemberRules.DateExpires>" + SQLNow + ")))";
+                        return_Criteria += $"AND((ccMemberRules.GroupID={cp.Db.EncodeSQLNumber(cp.Utils.EncodeInteger(GroupIDs[0]))})and((ccMemberRules.DateExpires is null)or(ccMemberRules.DateExpires>{SQLNow})))";
                     } else {
                         hint += ",250";
                         if (!string.IsNullOrEmpty(return_SearchCaption)) {
@@ -807,7 +850,7 @@ namespace Contensive.Addons.ContactManager.Views {
                         var loopTo1 = GroupIDs.Length - 1;
                         for (GroupPtr = 0; GroupPtr <= loopTo1; GroupPtr++) {
                             hint += ",260";
-                            GroupCriteria = GroupCriteria + "OR((ccMemberRules.GroupID=" + GroupIDs[GroupPtr] + ")and((ccMemberRules.DateExpires is null)or(ccMemberRules.DateExpires>" + SQLNow + ")))";
+                            GroupCriteria += $"OR((ccMemberRules.GroupID={cp.Db.EncodeSQLNumber(cp.Utils.EncodeInteger(GroupIDs[GroupPtr]))})and((ccMemberRules.DateExpires is null)or(ccMemberRules.DateExpires>{SQLNow})))";
                             // Criteria = Criteria & "AND(ccMemberRules.GroupID=GroupIDs(GroupPtr))"
                             if (GroupPtr == GroupIDs.Length - 1 & GroupPtr != 0) {
                                 hint += ",270";
