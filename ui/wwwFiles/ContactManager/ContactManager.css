@@ -1,11 +1,3 @@
-.contactManager .tab-bar .nav-item a {
-    background-color: #555;
-}
-.contactManager * {
-	color: #000;
-	text-align: left;
-	font-weight: normal;
-	}
 .contactManager .cmRowTab {
 	font-weight: bold;
 	border-bottom: 1px solid #444;
@@ -59,12 +51,12 @@
      padding: 0;
     border: none;
 }
-.btn-primary {
+.contactManager .btn-primary {
     color: #fff;
     background-color: #04a;
     border-color: #04a;
 }
-.btn-danger {
+.contactManager .btn-danger {
     color: #fff;
     background-color: #a33;
     border-color: #a33;
