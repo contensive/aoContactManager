@@ -167,9 +167,9 @@ namespace Contensive.Addons.ContactManager.Views {
                                 Style = "ccAdminListRowOdd";
                             }
                             result += "<TR>";
-                            result += "<td class=\"p-1\" width=30 align=center class=\"" + Style + "\">" + cp.Html.CheckBox(GroupLabel, GroupChecked) + cp.Html.Hidden(GroupLabel + ".id", GroupID.ToString()) + "</TD>";
-                            result += "<td class=\"p-1\" width=30 align=right class=\"" + Style + "\">" + CS.GetInteger("CountOfID") + "</TD>";
-                            result += "<td class=\"p-1\" width=99% align=left class=\"" + Style + "\">" + GroupName + "</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=30 align=center>{cp.Html.CheckBox(GroupLabel, GroupChecked)}{cp.Html.Hidden($"{GroupLabel}.id", GroupID.ToString())}</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=30 align=right>{CS.GetInteger("CountOfID")}</TD>";
+                            result += $"<td class=\"p-1 {Style}\" width=99% align=left>{cp.Utils.EncodeHTML(GroupName)}</TD>";
                             result += "</TR>";
                             GroupPointer += 1;
                             CS.GoNext();

@@ -173,35 +173,19 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         //====================================================================================================
         /// <summary>
-        /// returns a multipart form, required for file uploads
+        /// returns a multipart post form, required for file uploads.
+        /// Built with cp.Html.Form so the platform adds the csrfToken hidden field that cp.Html.VerifyFormCsrf checks.
         /// </summary>
         /// <param name="cp"></param>
         /// <param name="innerHtml"></param>
-        /// <param name="actionQueryString"></param>
+        /// <param name="actionQueryString">The form action query string, without the leading ?; defaults to the current refresh query string</param>
         /// <param name="htmlName"></param>
         /// <param name="htmlClass"></param>
         /// <param name="htmlId"></param>
         /// <returns></returns>
         public static string formMultipart(CPBaseClass cp, string innerHtml, string actionQueryString = "", string htmlName = "", string htmlClass = "", string htmlId = "") {
-            return formMultipart_start(cp, actionQueryString, htmlName, htmlClass, htmlId) + innerHtml + "</form>";
-        }
-        //
-        //====================================================================================================
-        /// <summary>
-        /// Starts an HTML form for uploads, Should be closed with main_GetUploadFormEnd
-        /// </summary>
-        /// <param name="cp">The Contensive API object for the current request</param>
-        /// <param name="actionQueryString">The form action query string; defaults to the current refresh query string</param>
-        /// <param name="htmlName">Optional name attribute for the form</param>
-        /// <param name="htmlClass">Optional class attribute for the form</param>
-        /// <param name="htmlId">Optional id attribute for the form</param>
-        /// <returns>The opening form tag</returns>
-        public static string formMultipart_start(CPBaseClass cp, string actionQueryString = "", string htmlName = "", string htmlClass = "", string htmlId = "") {
-            string result = "<form action=\"?" + (string.IsNullOrEmpty(actionQueryString ) ? cp.Doc.RefreshQueryString : actionQueryString) + "\" ENCTYPE=\"MULTIPART/FORM-DATA\" method=\"post\" style=\"display: inline;\"";
-            if (!string.IsNullOrWhiteSpace(htmlName)) result += " name=\"" + htmlName + "\"";
-            if (!string.IsNullOrWhiteSpace(htmlClass)) result += " class=\"" + htmlClass + "\"";
-            if (!string.IsNullOrWhiteSpace(htmlId)) result += " id=\"" + htmlId + "\"";
-            return result + ">";
+            string action = string.IsNullOrEmpty(actionQueryString) ? cp.Doc.RefreshQueryString : actionQueryString;
+            return cp.Html.Form(innerHtml, htmlName, htmlClass, htmlId, action, "post");
         }
         //
         //====================================================================================================

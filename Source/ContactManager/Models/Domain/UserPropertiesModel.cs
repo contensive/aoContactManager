@@ -20,30 +20,38 @@ namespace Contensive.Addons.ContactManager.Models.Domain {
         // 
         // ====================================================================================================
         /// <summary>
-        /// 
+        /// The saved search criteria of the current user. Stored per user so one admin's search never drives another admin's bulk actions.
         /// </summary>
         /// <returns></returns>
         public string contactSearchCriteria {
             get {
-                return cp.TempFiles.Read(@"contactManager\user-contact-search-criteria.txt");
+                return cp.TempFiles.Read(getUserFilename("contact-search-criteria"));
             }
             set {
-                cp.TempFiles.Save(@"contactManager\user-contact-search-criteria.txt", value);
+                cp.TempFiles.Save(getUserFilename("contact-search-criteria"), value);
             }
         }
         // 
         // ====================================================================================================
         /// <summary>
-        /// 
+        /// The saved group criteria of the current user. Stored per user, see contactSearchCriteria.
         /// </summary>
         /// <returns></returns>
         public string contactGroupCriteria {
             get {
-                return cp.TempFiles.Read(@"contactManager\user-group-search-criteria.txt");
+                return cp.TempFiles.Read(getUserFilename("group-search-criteria"));
             }
             set {
-                cp.TempFiles.Save(@"contactManager\user-group-search-criteria.txt", value);
+                cp.TempFiles.Save(getUserFilename("group-search-criteria"), value);
             }
+        }
+        // 
+        // ====================================================================================================
+        /// <summary>
+        /// temp file path for a criteria file of the current user. The old shared files (without a user id) are no longer read.
+        /// </summary>
+        private string getUserFilename(string name) {
+            return $@"contactManager\user-{cp.User.Id}-{name}.txt";
         }
         // 
         // ====================================================================================================
