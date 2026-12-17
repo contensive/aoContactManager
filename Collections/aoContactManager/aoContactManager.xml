@@ -44,7 +44,7 @@
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
 		<styleslinkhref><![CDATA[/ContactManager/ContactManager.css]]></styleslinkhref>
-		<Scripting Language="VBScript" EntryPoint="" Timeout="5000"/>
+		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 	</Addon>
 	<Resource Name="wwwFiles.zip" Type="wwwFiles" />
 	<!--

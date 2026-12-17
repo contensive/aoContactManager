@@ -257,3 +257,7 @@ WebDeploymentPackage/Setup.msi
 /source/Cli.Installer/componentsGenerated.wxs
 WebDeploymentPackage/
 etc/TestApps/TestApps/TestApps.zip
+
+# Collection zip files
+collections/**/*.zip
+Collections/**/*.zip
