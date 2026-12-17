@@ -161,7 +161,6 @@ namespace Contensive.Addons.ContactManager.Views {
                                             }
                                             if (!Aborttask) {
                                                 string SQLFrom = "ccMembers";
-                                                int JoinTableCnt = 0;
                                                 if (!string.IsNullOrEmpty(ae.userProperties.contactGroupCriteria)) {
                                                     SQLFrom = "(" + SQLFrom + " left join ccMemberRules on ccMemberRules.MemberID=ccMembers.ID )";
                                                 }
@@ -523,7 +522,6 @@ namespace Contensive.Addons.ContactManager.Views {
                             "<p>" + DataRowCount + " Matches found" + ae.statusMessage;
 
 
-                        string ButtonList = Constants.ButtonApply + "," + Constants.ButtonNewSearch;
                         string PreTableCopy = "";
                         string Body = AdminUIController.getReport2(cp, RowPointer, ColCaption, ColAlign, ColWidth, Cells, pageSize, PageNumber, PreTableCopy, PostTableCopy, DataRowCount, "ccPanel", ColSortable, SortColPtr);
                         // 

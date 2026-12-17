@@ -493,7 +493,6 @@ namespace Contensive.Addons.ContactManager.Views {
                         // 
                         // Output all the groups, with the active and dateexpires from those joined
                         // 
-                        string SectionName = "";
                         GroupCount = 0;
                         bool CanSeeHiddenGroups = cp.User.IsDeveloper;
                         while (CS.OK()) {
@@ -527,13 +526,6 @@ namespace Contensive.Addons.ContactManager.Views {
                                     ReportLink = "<a href=\"?af=12&rid=35&recordid=" + GroupID + "\" target=_blank>Group&nbsp;Report</a>";
                                 } else {
                                     ReportLink = "&nbsp;";
-                                }
-                                string Caption;
-                                // 
-                                if (GroupCount == 0) {
-                                    Caption = "Groups";
-                                } else {
-                                    Caption = "&nbsp;";
                                 }
                                 sb.Append(cp.Html.Hidden("Memberrules." + GroupCount + ".ID", GroupID.ToString()));
                                 GroupCaption = GroupCaption.Replace(" ", "&nbsp;");
