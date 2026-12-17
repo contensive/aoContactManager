@@ -72,7 +72,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
 
                 if (Tabs.Count>0) {
                     //
-                    // -- bootstrap 4 version
+                    // -- bootstrap 5 version
                     string tabHtmlClass = "nav-link active";
                     var tabList = new List<string>();
                     string containerHtmlClass = "tab-pane container-full active";
@@ -81,7 +81,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
                         string containerHtmlId = "container" + cp.Utils.GetRandomInteger().ToString();
                         //
                         // -- tab
-                        string item = HtmlController.a(tab.caption, "#" + containerHtmlId, tabHtmlClass).Replace(">", " data-toggle=\"tab\">");
+                        string item = HtmlController.a(tab.caption, "#" + containerHtmlId, tabHtmlClass).Replace(">", " data-bs-toggle=\"tab\">");
                         tabList.Add(cp.Html.li(item, "", "nav-item"));
                         //
                         // -- container

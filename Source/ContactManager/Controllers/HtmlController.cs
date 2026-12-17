@@ -131,7 +131,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
             } else if (string.IsNullOrWhiteSpace(RightButtons)) {
                 return "<div class=\"border bg-white p-2\">" + LeftButtons + "</div>";
             } else {
-                return "<div class=\"border bg-white p-2\">" + LeftButtons + "<div class=\"float-right\">" + RightButtons + "</div></div>";
+                return "<div class=\"border bg-white p-2\">" + LeftButtons + "<div class=\"float-end\">" + RightButtons + "</div></div>";
             }
         }
         //
@@ -183,13 +183,13 @@ namespace Contensive.Addons.ContactManager.Controllers {
         // ====================================================================================================
         //
         public static string getButtonPrimary(string buttonValue, string onclick = "", bool disabled = false, string htmlId = "", string htmlName = "button") {
-            return HtmlController.getHtmlInputSubmit(buttonValue, htmlName, htmlId, onclick, disabled, "btn btn-primary mr-1 btn-sm");
+            return HtmlController.getHtmlInputSubmit(buttonValue, htmlName, htmlId, onclick, disabled, "btn btn-primary me-1 btn-sm");
         }
         //
         // ====================================================================================================
         //
         public static string getButtonDanger(string buttonValue, string onclick = "", bool disabled = false, string htmlId = "") {
-            return HtmlController.getHtmlInputSubmit(buttonValue, "button", htmlId, onclick, disabled, "btn btn-danger mr-1 btn-sm");
+            return HtmlController.getHtmlInputSubmit(buttonValue, "button", htmlId, onclick, disabled, "btn btn-danger me-1 btn-sm");
         }
         //
         //====================================================================================================

@@ -380,10 +380,10 @@ namespace Contensive.Addons.ContactManager.Views {
                                     result += groupTab + "<TR><td class=\"p-1 cmRowCaption\">" + @field.fieldCaption + "</TD>";
 
                                     if (!string.IsNullOrEmpty(@field.fieldLookupContentName)) {
-                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectContent(@field.fieldName, @field.currentValue, @field.fieldLookupContentName, "", "Any", "form-control select") + "</TD>";
+                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectContent(@field.fieldName, @field.currentValue, @field.fieldLookupContentName, "", "Any", "form-select select") + "</TD>";
 
                                     } else {
-                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectList(@field.fieldName, @field.currentValue, @field.fieldLookupList, "Any", "form-control select") + "</TD>";
+                                        result = result + "<td class=\"p-1 cmRowField\">" + cp.Html.SelectList(@field.fieldName, @field.currentValue, @field.fieldLookupList, "Any", "form-select select") + "</TD>";
 
                                     }
                                     result += "</TR>";
