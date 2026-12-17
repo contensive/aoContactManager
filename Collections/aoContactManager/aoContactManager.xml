@@ -5,10 +5,12 @@
 	BlockNavigatorNode="No"
   	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   	xsi:noNamespaceSchemaLocation="https://contensive.s3.amazonaws.com/xsd/Collection.xsd"
->	<Help></Help>
+>	<Help><![CDATA[Contact Manager is an administrator tool for people records, found in the CRM portal under Tools. Admins search people by record fields and group membership, page through the matching list, and open a person to edit contact details, login, notes, photos and groups. From the list, admins can add or remove people in a target group and set Allow Group Email, either for the selected rows or for everyone in the search results.]]></Help>
 	<Addon Name="Contact Manager" Guid="{57602963-CA46-41EB-8053-8ACB8C47C2F2}" Type="Tool">
 		<Copy></Copy>
 		<CopyText></CopyText>
+		<AliasList></AliasList>
+		<Category></Category>
 		<DotNetClass><![CDATA[Contensive.Addons.ContactManager.Views.ContactManagerAddon]]></DotNetClass>
 		<ArgumentList></ArgumentList>
 		<AsAjax>No</AsAjax>
@@ -18,19 +20,26 @@
 		<Icon Link="" width="0" height="0" sprites="0" />
 		<InIframe>No</InIframe>
 		<BlockEditTools>Yes</BlockEditTools>
-		<FormXML></FormXML>
+		<FormXml></FormXml>
 		<IncludeAddon Name="Bootstrap" Guid="{EF1FD66C-D62F-4BD2-BF07-38F47996EBB3}"/>
 		<IsInline>No</IsInline>
-		<JavascriptInHead></JavascriptInHead>
-		<javascriptForceHead>No</javascriptForceHead>
-		<JSHeadScriptSrc><![CDATA[/ContactManager/ContactManager.js]]></JSHeadScriptSrc>
+		<JavaScriptInHead></JavaScriptInHead>
+		<JavaScriptForceHead>No</JavaScriptForceHead>
+		<JsHeadScriptSrc><![CDATA[/ContactManager/ContactManager.js]]></JsHeadScriptSrc>
+		<JsHeadScriptPlatform5Src></JsHeadScriptPlatform5Src>
+		<JsDefer>No</JsDefer>
 		<!-- deprecated --><JSBodyScriptSrc></JSBodyScriptSrc>
 		<!-- deprecated --><JavascriptBodyEnd></JavascriptBodyEnd>
 		<!-- deprecated --><JavascriptOnLoad></JavascriptOnLoad>
 		<Content>No</Content>
-		<Template>no</Template>
+		<Template>No</Template>
 		<Email>No</Email>
 		<Admin>Yes</Admin>
+		<DashboardWidget>No</DashboardWidget>
+		<Diagnostic>No</Diagnostic>
+		<HtmlDocument>No</HtmlDocument>
+		<PageCacheSafe>No</PageCacheSafe>
+		<InstanceSettingPrimaryContentId></InstanceSettingPrimaryContentId>
 		<OnPageEndEvent>No</OnPageEndEvent>
 		<OnPageStartEvent>No</OnPageStartEvent>
 		<OnBodyStart>No</OnBodyStart>
@@ -43,9 +52,12 @@
 		<PageTitle></PageTitle>
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
-		<styleslinkhref><![CDATA[/ContactManager/ContactManager.css]]></styleslinkhref>
+		<StylesLinkHref><![CDATA[/ContactManager/ContactManager.css]]></StylesLinkHref>
+		<StylesLinkPlatform5Href></StylesLinkPlatform5Href>
+		<CssDefer>No</CssDefer>
 		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 	</Addon>
+	<ImportCollection Name="Bootstrap">{2d3f9a21-9602-4549-b5df-5e09a9dae57e}</ImportCollection>
 	<Resource Name="wwwFiles.zip" Type="wwwFiles" />
 	<!--
 		CRM Portal Feature: places Contact Manager under Tools in the CRM portal.
