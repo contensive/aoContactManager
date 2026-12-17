@@ -87,7 +87,7 @@ namespace Contensive.Addons.ContactManager.Views {
                 layout.includeBodyPadding = true;
                 layout.infoMessage = "";
                 layout.isOuterContainer = true;
-                layout.portalSubNavTitle = "";
+                layout.portalSubNavTitleList = new System.Collections.Generic.List<string>();
                 layout.successMessage = "";
                 layout.title = "Contact Manager - Create Search";
                 layout.warningMessage = "";
