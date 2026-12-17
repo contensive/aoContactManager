@@ -489,17 +489,12 @@ namespace Contensive.Addons.ContactManager.Views {
                         CS.Close();
                         result += cp.Html.Hidden("M.Count", RowPointer.ToString());
                         string BlankPanel = "<div class=\"cmBody ccPanel3DReverse\">x</div>";
-                        string RowPageSize = "<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\">Rows Per Page</TD><td class=\"p-1 APRight\">" + cp.Html5.InputText(Constants.RequestNamePageSize, 4, pageSize.ToString()) + "</TD></TR></Table>";
+                        string RowPageSize = $"<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\">Rows Per Page</TD><td class=\"p-1 APRight\">{cp.Html5.InputText(Constants.RequestNamePageSize, 4, pageSize.ToString())}</TD></TR></Table>";
 
 
 
 
-                        string RowGroups = "<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\" valign=top>Actions</TD><td class=\"p-1 APRight\"><div class=\"APRight\">Source Contacts</div><div class=\"form-check\"><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolSelect", 0, 0, "form-check-input", "js-source-on-page") + "&nbsp;<label for=\"js-source-on-page\">Only those selected on this page</label></div><div class=\"APRight form-check\"><input class=\"form-check-input\" type=radio name=GroupToolSelect value=1 id=\"js-source-everyone\">&nbsp;<label for=\"js-source-everyone\">Everyone in search results</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight>Perform Action</div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 0, 0, "form-check-input", "js-action-none") + " <label for=\"js-action-none\">No Action</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 1, 0, "form-check-input", "js-action-add") + " <label for=\"js-action-add\">Add to Target Group</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 2, 0, "form-check-input", "js-action-remove") + " <label for=\"js-action-remove\">Remove from Target Group</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 3, 0, "form-check-input", "js-action-export") + " <label for=\"js-action-export\">Export comma delimited file</label></div><div class=\"APRight form-check\">" + cp.Html5.RadioBox("GroupToolAction", 4, 0, "form-check-input", "js-action-allowEmail") + " <label for=\"js-action-allowEmail\">Set Allow Group Email</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight style=\"padding-bottom:6px;\">Target Group</div><div class=\"APRight form-check\">" + cp.Html.SelectContent("GroupID", GroupID.ToString(), "Groups", "", "Select Target Group", "form-select") + "</div></div></TD></TR></Table>";
-
-
-
-
-
+                        string RowGroups = $"<TABLE border=0 cellpadding=4 cellspacing=0 width=500><TR><td class=\"p-1 APLeft\" valign=top>Actions</TD><td class=\"p-1 APRight\"><div class=\"APRight\">Source Contacts</div><div class=\"form-check\"><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolSelect", 0, 0, "form-check-input", "js-source-on-page")}&nbsp;<label for=\"js-source-on-page\">Only those selected on this page</label></div><div class=\"APRight form-check\"><input class=\"form-check-input\" type=radio name=GroupToolSelect value=1 id=\"js-source-everyone\">&nbsp;<label for=\"js-source-everyone\">Everyone in search results</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight>Perform Action</div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 0, 0, "form-check-input", "js-action-none")} <label for=\"js-action-none\">No Action</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 1, 0, "form-check-input", "js-action-add")} <label for=\"js-action-add\">Add to Target Group</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 2, 0, "form-check-input", "js-action-remove")} <label for=\"js-action-remove\">Remove from Target Group</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 3, 0, "form-check-input", "js-action-export")} <label for=\"js-action-export\">Export comma delimited file</label></div><div class=\"APRight form-check\">{cp.Html5.RadioBox("GroupToolAction", 4, 0, "form-check-input", "js-action-allowEmail")} <label for=\"js-action-allowEmail\">Set Allow Group Email</label></div><div style=\"border-top:1px solid black;border-bottom:1px solid white;margin-top:4px;margin-bottom:4px;\"></div><div class=APRight style=\"padding-bottom:6px;\">Target Group</div><div class=\"APRight form-check\">{cp.Html.SelectContent("GroupID", GroupID.ToString(), "Groups", "", "Select Target Group", "form-select")}</div></div></TD></TR></Table>";
 
 
 
@@ -514,7 +509,12 @@ namespace Contensive.Addons.ContactManager.Views {
 
 
 
-                        string ActionPanel = "" + Environment.NewLine + "<style>.contactManager .APLeft{width:100px;text-align:left;}.contactManager .APRight{text-align:left;}.contactManager .APRightIndent{text-align:left;padding-left:10px;}</style>" + Environment.NewLine + BlankPanel.Replace("x", RowPageSize) + BlankPanel.Replace("x", RowGroups) + "";
+
+
+
+
+
+                        string ActionPanel = $"{Environment.NewLine}<style>.contactManager .APLeft{{width:100px;text-align:left;}}.contactManager .APRight{{text-align:left;}}.contactManager .APRightIndent{{text-align:left;padding-left:10px;}}</style>{Environment.NewLine}{BlankPanel.Replace("x", RowPageSize)}{BlankPanel.Replace("x", RowGroups)}";
 
 
 
