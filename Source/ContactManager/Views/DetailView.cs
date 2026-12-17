@@ -347,25 +347,25 @@ namespace Contensive.Addons.ContactManager.Views {
             try {
                 using (var csPerson = cp.CSNew()) {
                     if (csPerson.Open("people", "id=" + personId)) {
-                        csPerson.SetField("name", cp.Doc.GetText("name"));
-                        csPerson.SetField("FirstName", cp.Doc.GetText("FirstName"));
-                        csPerson.SetField("LastName", cp.Doc.GetText("LastName"));
+                        csPerson.SetField("name", cp.Doc.GetTextSafe("name"));
+                        csPerson.SetField("FirstName", cp.Doc.GetTextSafe("FirstName"));
+                        csPerson.SetField("LastName", cp.Doc.GetTextSafe("LastName"));
                         // 
                         // Contact
                         // 
                         csPerson.SetField("email", cp.Doc.GetText("email"));
-                        csPerson.SetField("Phone", cp.Doc.GetText("Phone"));
-                        csPerson.SetField("Fax", cp.Doc.GetText("Fax"));
-                        csPerson.SetField("Address", cp.Doc.GetText("Address"));
-                        csPerson.SetField("Address2", cp.Doc.GetText("Address2"));
-                        csPerson.SetField("City", cp.Doc.GetText("City"));
-                        csPerson.SetField("State", cp.Doc.GetText("State"));
-                        csPerson.SetField("Zip", cp.Doc.GetText("Zip"));
+                        csPerson.SetField("Phone", cp.Doc.GetTextSafe("Phone"));
+                        csPerson.SetField("Fax", cp.Doc.GetTextSafe("Fax"));
+                        csPerson.SetField("Address", cp.Doc.GetTextSafe("Address"));
+                        csPerson.SetField("Address2", cp.Doc.GetTextSafe("Address2"));
+                        csPerson.SetField("City", cp.Doc.GetTextSafe("City"));
+                        csPerson.SetField("State", cp.Doc.GetTextSafe("State"));
+                        csPerson.SetField("Zip", cp.Doc.GetTextSafe("Zip"));
                         // 
                         // Company
                         // 
-                        csPerson.SetField("Company", cp.Doc.GetText("Company"));
-                        csPerson.SetField("Title", cp.Doc.GetText("Title"));
+                        csPerson.SetField("Company", cp.Doc.GetTextSafe("Company"));
+                        csPerson.SetField("Title", cp.Doc.GetTextSafe("Title"));
                         // 
                         // Birthday
                         // 
@@ -375,7 +375,7 @@ namespace Contensive.Addons.ContactManager.Views {
                         // 
                         // Notes
                         // 
-                        string Copy = cp.Doc.GetText("AppendNotes");
+                        string Copy = cp.Doc.GetTextSafe("AppendNotes");
                         if (!string.IsNullOrEmpty(Copy)) {
                             Copy = $"<div style=\"margin-top:10px;border-top:1px dashed black;\">Added {DateTime.Now} by {cp.Content.GetRecordName("people", cp.User.Id)}</div><div style=\"margin-left:20px;margin-top:5px;\">{Copy}</div>";
 

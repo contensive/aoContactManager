@@ -441,12 +441,12 @@ namespace Contensive.Addons.ContactManager.Views {
                                     string ContactSearchCriteria = "";
                                     while (csField.OK()) {
                                         string FieldName = csField.GetText("name");
-                                        string FieldValue = cp.Doc.GetText(FieldName);
+                                        string FieldValue = removeCriteriaDelimiters(cp.Doc.GetText(FieldName));
                                         int fieldType = csField.GetInteger("Type");
                                         string NumericOption;
                                         switch (fieldType) {
                                             case Constants.FieldTypeDate: {
-                                                    NumericOption = cp.Doc.GetText(FieldName + "_D");
+                                                    NumericOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_D"));
                                                     if (!string.IsNullOrEmpty(NumericOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType + "\t" + FieldValue + "\t" + NumericOption;
 
@@ -460,7 +460,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                             case Constants.FieldTypeCurrency:
                                             case Constants.FieldTypeFloat:
                                             case Constants.FieldTypeInteger: {
-                                                    NumericOption = cp.Doc.GetText(FieldName + "_N");
+                                                    NumericOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_N"));
                                                     if (!string.IsNullOrEmpty(NumericOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType + "\t" + FieldValue + "\t" + NumericOption;
 
@@ -483,7 +483,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                     break;
                                                 }
                                             case Constants.FieldTypeText: {
-                                                    string TextOption = cp.Doc.GetText(FieldName + "_T");
+                                                    string TextOption = removeCriteriaDelimiters(cp.Doc.GetText(FieldName + "_T"));
                                                     if (!string.IsNullOrEmpty(TextOption)) {
                                                         ContactSearchCriteria = ContactSearchCriteria + Environment.NewLine + FieldName + "\t" + fieldType.ToString() + "\t" + FieldValue + "\t" + TextOption;
 
@@ -521,6 +521,15 @@ namespace Contensive.Addons.ContactManager.Views {
                 throw;
             }
             return result;
+        }
+        // 
+        // =================================================================================
+        /// <summary>
+        /// Search values are stored as a tab and newline delimited list and parsed later to build SQL criteria.
+        /// Remove the delimiters so a submitted value cannot add forged criteria lines.
+        /// </summary>
+        private static string removeCriteriaDelimiters(string value) {
+            return string.IsNullOrEmpty(value) ? "" : value.Replace("\t", " ").Replace("\r", " ").Replace("\n", " ");
         }
         // 
         // =================================================================================

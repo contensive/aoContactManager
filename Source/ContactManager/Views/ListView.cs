@@ -603,14 +603,21 @@ namespace Contensive.Addons.ContactManager.Views {
                                 // Look up caption
                                 // 
                                 FieldCaption = "";
-                                SQL = "select caption,LookupContentID from ccfields where name=" + cp.Db.EncodeSQLText(FieldParms[0]) + " and contentid=" + ContactContentID;
+                                bool fieldFound = false;
+                                SQL = $"select caption,LookupContentID from ccfields where name={cp.Db.EncodeSQLText(FieldParms[0])} and contentid={ContactContentID}";
                                 using (var CS = cp.CSNew()) {
                                     CS.OpenSQL(SQL);
                                     if (CS.OK()) {
+                                        fieldFound = true;
                                         FieldCaption = CS.GetText("caption");
                                         FieldContentLookupID = CS.GetInteger("LookupContentID");
                                     }
                                     CS.Close();
+                                }
+                                //
+                                // -- the field name is spliced into the SQL below, so only accept a name that is a real field of people
+                                if (!fieldFound || !System.Text.RegularExpressions.Regex.IsMatch(FieldParms[0], "^[A-Za-z0-9_]+$")) {
+                                    continue;
                                 }
                                 if (string.IsNullOrEmpty(FieldCaption)) {
                                     FieldCaption = FieldParms[0];
@@ -676,7 +683,7 @@ namespace Contensive.Addons.ContactManager.Views {
                                                     LookupName = FieldParms[2];
                                                 }
 
-                                                return_Criteria = return_Criteria + "AND(ccMembers." + FieldParms[0] + "=" + FieldParms[2] + ")";
+                                                return_Criteria = return_Criteria + $"AND(ccMembers.{FieldParms[0]}={cp.Db.EncodeSQLNumber(cp.Utils.EncodeInteger(FieldParms[2]))})";
                                                 return_SearchCaption += ", " + FieldCaption + " = " + LookupName;
                                             }
                                             break;
