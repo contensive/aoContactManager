@@ -97,6 +97,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         // 
         #region  IDisposable Support 
+        /// <summary>
+        /// True after the controller has been disposed
+        /// </summary>
         protected bool disposed = false;
         // 
         // ==========================================================================================
@@ -120,10 +123,16 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         // Do not change or add Overridable to these methods.
         // Put cleanup code in Dispose(ByVal disposing As Boolean).
+        /// <summary>
+        /// Releases resources held by the controller
+        /// </summary>
         public void Dispose() {
             Dispose(true);
             GC.SuppressFinalize(this);
         }
+        /// <summary>
+        /// Finalizer that releases unmanaged resources if Dispose was not called
+        /// </summary>
         ~ApplicationController() {
             Dispose(false);
         }

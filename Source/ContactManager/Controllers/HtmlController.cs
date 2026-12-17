@@ -6,6 +6,9 @@ using Contensive.BaseClasses;
 using static Contensive.Addons.ContactManager.Constants;
 
 namespace Contensive.Addons.ContactManager.Controllers {
+    /// <summary>
+    /// Helper methods that build HTML tags, buttons, forms and panels
+    /// </summary>
     public static class HtmlController {
         //
         internal const string ButtonDelete = "  Delete  ";
@@ -39,15 +42,27 @@ namespace Contensive.Addons.ContactManager.Controllers {
             return result.ToString();
         }
         //
+        /// <summary>
+        /// Returns a block tag with the given inner HTML
+        /// </summary>
         public static string genericBlockTag(string TagName, string InnerHtml) => genericBlockTag(TagName, InnerHtml, "", "", "");
         //
+        /// <summary>
+        /// Returns a block tag with the given inner HTML and class
+        /// </summary>
         public static string genericBlockTag(string TagName, string InnerHtml, string HtmlClass) => genericBlockTag(TagName, InnerHtml, HtmlClass, "", "");
         //
+        /// <summary>
+        /// Returns a block tag with the given inner HTML, class and id
+        /// </summary>
         public static string genericBlockTag(string TagName, string InnerHtml, string HtmlClass, string HtmlId) => genericBlockTag(TagName, InnerHtml, HtmlClass, HtmlId, "");
         //
         // ====================================================================================================
         //
         //public static string a(string innerHtml, string href) => "<a href=\"" + WebUtility.HtmlEncode(href) + "\">" + innerHtml + "</a>";
+        /// <summary>
+        /// Returns an anchor tag with an HTML-encoded href and a class
+        /// </summary>
         public static string a(string innerHtml, string href, string htmlClass) => "<a href=\"" + WebUtility.HtmlEncode(href) + "\" class=\"" + htmlClass + "\">" + innerHtml + "</a>";
         //
         //====================================================================================================
@@ -60,21 +75,36 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         //====================================================================================================
         //
+        /// <summary>
+        /// Returns a div with the given inner HTML
+        /// </summary>
         public static string div(string innerHtml) => genericBlockTag("div", innerHtml);
         //
+        /// <summary>
+        /// Returns a div with the given inner HTML and class
+        /// </summary>
         public static string div(string innerHtml, string htmlClass) => genericBlockTag("div", innerHtml, htmlClass);
         //
+        /// <summary>
+        /// Returns a div with the given inner HTML, class and id
+        /// </summary>
         public static string div(string innerHtml, string htmlClass, string htmlId) => genericBlockTag("div", innerHtml, htmlClass, htmlId);
         //
         //====================================================================================================
         //
         //public static string ul(string innerHtml) => genericBlockTag("ul", innerHtml, "", "", "");
         //
+        /// <summary>
+        /// Returns a ul with the given inner HTML and class
+        /// </summary>
         public static string ul(string innerHtml, string htmlClass) => genericBlockTag("ul", innerHtml, htmlClass);
         //
         //public static string ul(string innerHtml, string htmlClass, string htmlId) => genericBlockTag("ul", innerHtml, htmlClass, htmlId);
         //
         //====================================================================================================
+        /// <summary>
+        /// Returns the HTML for a list of buttons, skipping add and delete buttons when not allowed
+        /// </summary>
         public static string getButtonsFromList(List<ButtonMetadata> ButtonList, bool AllowDelete, bool AllowAdd) {
             string s = "";
             foreach (ButtonMetadata button in ButtonList) {
@@ -94,12 +124,18 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         //
         //====================================================================================================
+        /// <summary>
+        /// Returns the HTML for a comma-delimited list of buttons, skipping add and delete buttons when not allowed
+        /// </summary>
         public static string getButtonsFromList( string ButtonList, bool AllowDelete, bool AllowAdd) {
             return getButtonsFromList(buttonStringToButtonList(ButtonList), AllowDelete, AllowAdd);
         }
         //
         // ====================================================================================================
         //
+        /// <summary>
+        /// Converts a comma-delimited button string into a list of button metadata
+        /// </summary>
         public static List<ButtonMetadata> buttonStringToButtonList(string ButtonList) {
             var result = new List<ButtonMetadata>();
             if (!string.IsNullOrEmpty(ButtonList.Trim(' '))) {
@@ -154,8 +190,12 @@ namespace Contensive.Addons.ContactManager.Controllers {
         /// <summary>
         /// Starts an HTML form for uploads, Should be closed with main_GetUploadFormEnd
         /// </summary>
-        /// <param name="actionQueryString"></param>
-        /// <returns></returns>
+        /// <param name="cp">The Contensive API object for the current request</param>
+        /// <param name="actionQueryString">The form action query string; defaults to the current refresh query string</param>
+        /// <param name="htmlName">Optional name attribute for the form</param>
+        /// <param name="htmlClass">Optional class attribute for the form</param>
+        /// <param name="htmlId">Optional id attribute for the form</param>
+        /// <returns>The opening form tag</returns>
         public static string formMultipart_start(CPBaseClass cp, string actionQueryString = "", string htmlName = "", string htmlClass = "", string htmlId = "") {
             string result = "<form action=\"?" + (string.IsNullOrEmpty(actionQueryString ) ? cp.Doc.RefreshQueryString : actionQueryString) + "\" ENCTYPE=\"MULTIPART/FORM-DATA\" method=\"post\" style=\"display: inline;\"";
             if (!string.IsNullOrWhiteSpace(htmlName)) result += " name=\"" + htmlName + "\"";
@@ -168,10 +208,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         /// <summary>
         /// Title Bar
         /// </summary>
-        /// <param name="cp"></param>
-        /// <param name="Title"></param>
-        /// <param name="Description"></param>
-        /// <returns></returns>
+        /// <param name="Title">The title text</param>
+        /// <param name="Description">The description text shown under the title</param>
+        /// <returns>HTML for the title bar</returns>
         public static string getTitleBar(string Title, string Description) {
             string result =  Title;
             if (!string.IsNullOrEmpty(Description)) {
@@ -182,18 +221,27 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         // ====================================================================================================
         //
+        /// <summary>
+        /// Returns a primary-styled submit button
+        /// </summary>
         public static string getButtonPrimary(string buttonValue, string onclick = "", bool disabled = false, string htmlId = "", string htmlName = "button") {
             return HtmlController.getHtmlInputSubmit(buttonValue, htmlName, htmlId, onclick, disabled, "btn btn-primary me-1 btn-sm");
         }
         //
         // ====================================================================================================
         //
+        /// <summary>
+        /// Returns a danger-styled submit button
+        /// </summary>
         public static string getButtonDanger(string buttonValue, string onclick = "", bool disabled = false, string htmlId = "") {
             return HtmlController.getHtmlInputSubmit(buttonValue, "button", htmlId, onclick, disabled, "btn btn-danger me-1 btn-sm");
         }
         //
         //====================================================================================================
         //
+        /// <summary>
+        /// Returns an HTML submit input with the given name, value, id, onclick, disabled state and class
+        /// </summary>
         public static string getHtmlInputSubmit(string htmlValue, string htmlName = "button", string htmlId = "", string onClick = "", bool disabled = false, string htmlClass = "") {
             string attrList = "<input type=submit name=\"" + HtmlController.encodeHtml(htmlName) + "\"";
             attrList += (string.IsNullOrEmpty(htmlName)) ? "" : " name=\"" + htmlName + "\"";
@@ -217,6 +265,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         //====================================================================================================
         //
+        /// <summary>
+        /// Wraps content in a styled panel table with the given width and padding
+        /// </summary>
         public static string getPanel(string content, string stylePanel,  string width, int padding) {
             string ContentPanelWidth;
             string contentPanelWidthStyle;
@@ -350,12 +401,33 @@ namespace Contensive.Addons.ContactManager.Controllers {
             return double.TryParse(value, out temp);
         }
     }
+    /// <summary>
+    /// Describes a button to be rendered in a button bar
+    /// </summary>
     public class ButtonMetadata {
+        /// <summary>
+        /// Name attribute of the button
+        /// </summary>
         public string name = "button";
+        /// <summary>
+        /// Value (caption) of the button
+        /// </summary>
         public string value = "";
+        /// <summary>
+        /// CSS classes applied to the button
+        /// </summary>
         public string classList = "";
+        /// <summary>
+        /// True if the button is a delete button, shown only when delete is allowed
+        /// </summary>
         public bool isDelete = false;
+        /// <summary>
+        /// True if the button is a close or cancel button
+        /// </summary>
         public bool isClose = false;
+        /// <summary>
+        /// True if the button is an add button, shown only when add is allowed
+        /// </summary>
         public bool isAdd = false;
     }
 }

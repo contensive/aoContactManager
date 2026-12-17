@@ -4,7 +4,13 @@ using System;
 using System.Globalization;
 namespace Contensive.Addons.ContactManager.Controllers {
 
+    /// <summary>
+    /// Date helper methods
+    /// </summary>
     public static class DateController {
+        /// <summary>
+        /// Returns true if the expression can be parsed as a date
+        /// </summary>
         public static bool IsDate(object expression) {
             if (expression == null)
                 return false;

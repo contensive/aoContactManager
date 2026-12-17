@@ -21,6 +21,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         private List<TabType> Tabs;
         //
+        /// <summary>
+        /// Creates an empty tab set
+        /// </summary>
         public TabController() {
             Tabs = new List<TabType>();
         }
@@ -50,10 +53,16 @@ namespace Contensive.Addons.ContactManager.Controllers {
             }
         }
         //
+        /// <summary>
+        /// Adds a tab with the given caption and body
+        /// </summary>
         public void addEntry(string Caption, string LiveBody) {
             addEntry(Caption, "", "", LiveBody, false, "ccAdminTab");
         }
         //
+        /// <summary>
+        /// Adds a tab with the given caption and body; the style prefix is not used
+        /// </summary>
         public void addEntry(string Caption, string LiveBody, string StylePrefix) {
             addEntry(Caption, "", "", LiveBody, false, "ccAdminTab");
         }

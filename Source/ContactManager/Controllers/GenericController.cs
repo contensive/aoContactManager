@@ -123,7 +123,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         //========================================================================
         /// <summary>
-        /// encode the name or value part of a querystring, to be parsed with & and = 
+        /// encode the name or value part of a querystring, to be parsed with &amp; and = 
         /// </summary>
         /// <param name="Source"></param>
         /// <returns></returns>
@@ -135,13 +135,6 @@ namespace Contensive.Addons.ContactManager.Controllers {
         }
         //
         // ====================================================================================================
-        /// <summary>
-        /// create a linked string. replace the start <link> tag with the provided anchorTag, and convert the end </link> tag to an </a>
-        /// </summary>
-        /// <param name="AnchorTag">The anchor tag to be inserted (a complete <a> tag)</param>
-        /// <param name="AnchorText">A string containing a <link>toBeAnchored</link> tag set</param>
-        /// <returns></returns>
-
         //public static int encodeInteger(object expression) {
         //    if (expression == null) {
         //        return 0;
@@ -161,7 +154,11 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //}
         //
         //====================================================================================================
-        //
+        /// <summary>
+        /// Converts an object to a date, returning DateTime.MinValue if it cannot be converted
+        /// </summary>
+        /// <param name="Expression">The value to convert</param>
+        /// <returns>The converted date, or DateTime.MinValue</returns>
         public static DateTime encodeDate(object Expression) {
             DateTime result = DateTime.MinValue;
             if (Expression is string) {
@@ -182,10 +179,11 @@ namespace Contensive.Addons.ContactManager.Controllers {
         /// <summary>
         /// temp methods to convert from vb, refactor out
         /// </summary>
-        /// <param name="string1"></param>
-        /// <param name="string2"></param>
-        /// <param name="text1Binary2"></param>
-        /// <returns></returns>
+        /// <param name="startBase1">The 1-based position to start searching from</param>
+        /// <param name="string1">The string to search</param>
+        /// <param name="string2">The string to find</param>
+        /// <param name="text1Binary2">1 for a case-insensitive (text) compare, 2 for a case-sensitive (binary) compare</param>
+        /// <returns>The 1-based position of string2 in string1, or 0 if not found</returns>
         public static int vbInstr(int startBase1, string string1, string string2, int text1Binary2) {
             if (string.IsNullOrEmpty(string1)) {
                 return 0;
@@ -204,12 +202,18 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         // ====================================================================================================
         //
+        /// <summary>
+        /// Returns the 1-based position of string2 in string1 using a case-sensitive compare, starting at startBase1
+        /// </summary>
         public static int vbInstr(int startBase1, string string1, string string2) {
             return vbInstr(startBase1, string1, string2, 2);
         }
         //
         //====================================================================================================
         //
+        /// <summary>
+        /// Replaces occurrences of oldValue with replacement; compare 1 is case-insensitive, otherwise case-sensitive
+        /// </summary>
         public static string vbReplace(string expression, string oldValue, string replacement, int compare) {
             if (string.IsNullOrEmpty(expression)) {
                 return expression;
@@ -238,6 +242,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         // ====================================================================================================
         //
+        /// <summary>
+        /// Replaces occurrences of oldValue with replacement using a case-sensitive compare
+        /// </summary>
         public static string vbReplace(string expression, string find, string replacement) { return vbReplace(expression, find, replacement, 1); }
         //
         //====================================================================================================
@@ -268,6 +275,9 @@ namespace Contensive.Addons.ContactManager.Controllers {
         //
         //========================================================================
         //
+        /// <summary>
+        /// Returns the unix-style virtual folder path for a record's file field, ending with the zero-padded record id
+        /// </summary>
         public static string getVirtualTableFieldIdUnixPath(string tableName, string fieldName, int recordID) {
             return getVirtualTableFieldUnixPath(tableName, fieldName) + recordID.ToString().PadLeft(12, '0') + "/";
         }

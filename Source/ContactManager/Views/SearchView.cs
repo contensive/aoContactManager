@@ -191,6 +191,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the people search tab of the search form
+        /// </summary>
         public static string getResponse_TabPeople(CPBaseClass cp, Controllers.ApplicationController ae) {
             string result = "";
             try {
@@ -407,6 +410,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a search form button, saves the search criteria and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, Controllers.ApplicationController ae, RequestModel request) {
             var result = Constants.FormIdEnum.FormList;
             try {
@@ -534,18 +540,27 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a radio button input
+        /// </summary>
         public static string getFormInputRadioBox(CPBaseClass cp, string ElementName, string ElementValue, string CurrentValue, string htmlId) {
             return cp.Html.RadioBox(ElementName, ElementValue, CurrentValue, "", htmlId);
         }
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a text input styled as a form control
+        /// </summary>
         public static string getFormInputText(CPBaseClass cp, string htmlName, string CurrentValue, string htmlId, string htmlClass) {
             return cp.Html.InputText(htmlName, CurrentValue, 255, htmlClass + " form-control", htmlId);
         }
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a date input
+        /// </summary>
         public static string getFormInputDate(CPBaseClass cp, string ElementName, DateTime CurrentValue, string ElementID) {
             return cp.Html5.InputDate(ElementName, CurrentValue, "", ElementID);
         }

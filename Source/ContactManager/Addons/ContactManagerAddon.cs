@@ -4,6 +4,9 @@ using System.Diagnostics;
 using Contensive.BaseClasses;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Addon entry point for the Contact Manager tool; routes the request to the list, search or detail form
+    /// </summary>
     public class ContactManagerAddon : AddonBaseClass {
         // 
         // =====================================================================================

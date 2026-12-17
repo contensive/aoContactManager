@@ -4,6 +4,9 @@ using System.Reflection;
 using Contensive.BaseClasses;
 
 namespace Contensive.Addons.ContactManager.Models.Domain {
+    /// <summary>
+    /// Base class for domain models that are loaded from a data source by property name
+    /// </summary>
     public abstract class BaseDomainModel {
         // 
         // ====================================================================================================

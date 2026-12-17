@@ -6,10 +6,16 @@ using Contensive.BaseClasses;
 using Contensive.Models.Db;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Person detail form of the Contact Manager
+    /// </summary>
     public sealed class DetailView {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a detail form button and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, RequestModel request) {
             request.DetailMemberID = cp.Doc.GetInteger(Constants.RequestNameMemberID);
             switch (request.Button ?? "") {
@@ -33,6 +39,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the person detail form for the given member
+        /// </summary>
         public static string getResponse(CPBaseClass cp, Controllers.ApplicationController ae, int DetailMemberID) {
             string result = "";
             try {
@@ -89,6 +98,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the contact information tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabContact(CPBaseClass cp, CPCSBaseClass csPerson) {
             string result = "";
             try {
@@ -156,6 +168,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the group permissions tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabPermissions(CPBaseClass cp, CPCSBaseClass CS) {
             string result = "";
             try {
@@ -184,6 +199,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the notes tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabNotes(CPBaseClass cp, CPCSBaseClass CS) {
             string getFormDetail_TabNotesRet = default;
             string result = "";
@@ -211,6 +229,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the photo tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabPhoto(CPBaseClass cp, CPCSBaseClass CS) {
             string result = "";
             try {
@@ -237,6 +258,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and a text or password input
+        /// </summary>
         public static string getFormDetail_InputTextRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue, bool IsPassword) {
             string result;
 
@@ -259,6 +283,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and a checkbox
+        /// </summary>
         public static string getFormDetail_InputBooleanRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
             try {
                 string result = "";
@@ -276,6 +303,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and an HTML editor
+        /// </summary>
         public static string getFormDetail_InputHTMLRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
 
             try {
@@ -293,6 +323,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a table row with a caption and an image upload input
+        /// </summary>
         public static string getFormDetail_InputImageRow(CPBaseClass cp, string Caption, string FieldName, string DefaultValue) {
             try {
                 string result = "<TR><td style=\"TEXT-ALIGN:left;PADDING-LEFT:20px;\">" + Caption + ":</TD><td style=\"TEXT-ALIGN:left;\">";
@@ -326,6 +359,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Returns a divider row with the given caption
+        /// </summary>
         public static string getFormDetail_DividerRow(CPBaseClass cp, string Caption) {
             try {
                 string result = Caption.Replace(" ", "&nbsp;");
@@ -342,6 +378,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Saves the person fields submitted on the detail form to the person record
+        /// </summary>
         public static string savePersonFromStream(CPBaseClass cp, int personId) {
             string result = "";
             try {
@@ -436,6 +475,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // ========================================================================
         // 
+        /// <summary>
+        /// Builds the groups tab of the person detail form
+        /// </summary>
         public static string getFormDetail_TabGroup(CPBaseClass cp, CPCSBaseClass CSMember) {
             try {
                 string result = "";

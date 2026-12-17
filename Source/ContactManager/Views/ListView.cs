@@ -5,10 +5,16 @@ using Contensive.BaseClasses;
 using Contensive.Models.Db;
 
 namespace Contensive.Addons.ContactManager.Views {
+    /// <summary>
+    /// Search result list form of the Contact Manager
+    /// </summary>
     public sealed class ListView {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Processes a list form button, including the group tool, and returns the form to display next
+        /// </summary>
         public static Constants.FormIdEnum processRequest(CPBaseClass cp, Controllers.ApplicationController ae, RequestModel request) {
             var resultFormId = Constants.FormIdEnum.FormList;
             try {
@@ -308,6 +314,9 @@ namespace Contensive.Addons.ContactManager.Views {
         // 
         // =================================================================================
         // 
+        /// <summary>
+        /// Builds the list of people matching the saved search
+        /// </summary>
         public static string getResponse(CPBaseClass cp, Controllers.ApplicationController ae) {
             string result = "";
             try {
