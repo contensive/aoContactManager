@@ -28,7 +28,9 @@ namespace Contensive.Addons.ContactManager.Views {
                     }
                 case Constants.ButtonOK: {
                         savePersonFromStream(cp, request.DetailMemberID);
-                        return Constants.FormIdEnum.FormList;
+                        //
+                        // -- stay on the detail form when the save reported an error (like a rejected password) so the admin sees it
+                        return cp.UserError.OK() ? Constants.FormIdEnum.FormList : Constants.FormIdEnum.FormDetails;
                     }
                 case Constants.ButtonNewSearch: {
                         return Constants.FormIdEnum.FormSearch;
