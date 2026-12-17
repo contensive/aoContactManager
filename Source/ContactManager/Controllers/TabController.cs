@@ -43,7 +43,7 @@ namespace Contensive.Addons.ContactManager.Controllers {
                 Tabs.Add(new TabType() {
                     AjaxLink = AjaxLink,
                     caption = Caption,
-                    ContainerClass = (String.IsNullOrWhiteSpace(ContainerClass)) ? ContainerClass : "ccLiveTab",
+                    ContainerClass = string.IsNullOrWhiteSpace(ContainerClass) ? "ccLiveTab" : ContainerClass,
                     IsHit = IsHit,
                     Link = Link,
                     LiveBody = LiveBody
