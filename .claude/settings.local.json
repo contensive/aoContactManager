@@ -3,7 +3,8 @@
     "allow": [
       "Bash(xargs:*)",
       "Bash(grep:*)",
-      "WebFetch(domain:contensive.s3.amazonaws.com)"
+      "WebFetch(domain:contensive.s3.amazonaws.com)",
+      "Bash(npx --yes resvg-cli:*)"
     ]
   }
 }
