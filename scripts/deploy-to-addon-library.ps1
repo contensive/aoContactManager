@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Thin wrapper that imports the shared deploy-to-addon-library module from
-    Contensive5\scripts\ and calls Invoke-AddonLibraryDeploy with the
+    contensive-skills\shared-scripts\ and calls Invoke-AddonLibraryDeploy with the
     parameters for this repo.
 #>
 [CmdletBinding()]
@@ -19,7 +19,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-Import-Module (Join-Path $PSScriptRoot '..\..\Contensive5\scripts\deploy-to-addon-library.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '..\..\contensive-skills\shared-scripts\deploy-to-addon-library.psm1') -Force
 
 Invoke-AddonLibraryDeploy `
     -CollectionName $CollectionName `
